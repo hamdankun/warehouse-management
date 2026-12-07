@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WMS Terminal Kargo — Garuda Logistics (prototype)
 
-## Getting Started
+Prototype frontend WMS untuk terminal kargo **airport-to-airport** Garuda Logistics. CargoFlash (nGen) tetap menjadi sistem utama untuk AWB, jadwal, tarif, dan pendapatan; WMS ini adalah lapisan eksekusi di lapangan dan terhubung ke CargoFlash lewat API.
 
-First, run the development server:
+Data contoh disimpan di browser (tanpa backend). CargoFlash **disimulasikan** oleh `src/lib/cargoflash.ts`; endpoint di sana adalah asumsi sampai dokumentasi API resmi diterima.
+
+## Lima fitur
+
+| # | Fitur | Halaman |
+|---|---|---|
+| 1 | Penerimaan kargo per koli (scan, checklist dokumen per komoditas) | `/penerimaan`, `/mobile` |
+| 2 | Penjaga kebocoran pendapatan (selisih berat) | `/selisih-berat` |
+| 3 | Pemantau cut-off penerbangan dan lama simpan | `/cutoff`, `/` |
+| 4 | Kontrol pengeluaran dan serah terima | `/pengeluaran` |
+| 5 | Kejadian dan kerusakan, berkas klaim | `/kejadian` |
+
+Rincian dan alasan tiap fitur: [`USULAN-FITUR.md`](USULAN-FITUR.md). Rencana implementasi: [`docs/superpowers/plans/`](docs/superpowers/plans/).
+
+## Menjalankan
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm test        # logika domain kargo (src/lib/cargo.ts), node:test
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Login demo: kata sandi `demo123`, pilih salah satu akun di halaman login (mis. `budi@garuda.test`, `maya@garuda.test`). Ikon di pojok kanan atas mengembalikan data contoh.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Struktur
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/lib/cargo.ts` — logika murni (berat tertagih, status cut-off, biaya simpan, blokir serah terima) dan `cargo.test.ts`.
+- `src/lib/cargo-types.ts`, `cargo-seed.ts` — model dan data contoh (AWB, koli, penerbangan, kejadian).
+- `src/lib/cargoflash.ts` — kontrak dan pembangun pesan ke CargoFlash; semua kiriman lewat antrean idempoten di `store.ts`.
+- `src/lib/store.ts` — state zustand + aksi.
 
-## Learn More
+## Asumsi yang perlu dikonfirmasi
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Pembagi volumetrik 6000, batas berisiko 60 menit, masa gratis simpan 24 jam, tarif simpan Rp 500/kg/hari, dan cut-off 3 jam sebelum berangkat adalah angka awal (dapat diubah di Pengaturan, kecuali cut-off yang tersimpan per penerbangan di data contoh).
