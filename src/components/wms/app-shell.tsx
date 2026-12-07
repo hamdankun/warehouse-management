@@ -23,25 +23,25 @@ type Nav = { href: string; label: string; icon: typeof Boxes; aksi?: string; bad
 const groups: { label: string; items: Nav[] }[] = [
   { label: "Ringkasan", items: [
     { href: "/", label: "Dashboard", icon: LayoutDashboard, aksi: "Dashboard dan laporan" },
-    { href: "/laporan", label: "Laporan", icon: FileBarChart, aksi: "Dashboard dan laporan" },
+    { href: "/reports", label: "Laporan", icon: FileBarChart, aksi: "Dashboard dan laporan" },
   ] },
   { label: "Operasi kargo", items: [
-    { href: "/penerimaan", label: "Penerimaan kargo", icon: PackagePlus, aksi: "Penerimaan kargo per koli" },
+    { href: "/acceptance", label: "Penerimaan kargo", icon: PackagePlus, aksi: "Penerimaan kargo per koli" },
     { href: "/cutoff", label: "Cut-off penerbangan", icon: PlaneTakeoff, aksi: "Lihat stok dan kartu stok" },
-    { href: "/pengeluaran", label: "Pengeluaran & serah terima", icon: Truck, aksi: "Serah terima dan pengeluaran kargo" },
-    { href: "/kejadian", label: "Kejadian & kerusakan", icon: AlertTriangle, aksi: "Catat dan tutup kejadian kargo", badge: "pending" },
+    { href: "/release", label: "Pengeluaran & serah terima", icon: Truck, aksi: "Serah terima dan pengeluaran kargo" },
+    { href: "/exceptions", label: "Kejadian & kerusakan", icon: AlertTriangle, aksi: "Catat dan tutup kejadian kargo", badge: "pending" },
   ] },
   { label: "Kontrol", items: [
-    { href: "/selisih-berat", label: "Selisih berat", icon: Scale, aksi: "Kirim selisih berat ke CargoFlash" },
-    { href: "/stok", label: "Stok kargo", icon: Boxes, aksi: "Lihat stok dan kartu stok" },
+    { href: "/weight-discrepancy", label: "Selisih berat", icon: Scale, aksi: "Kirim selisih berat ke CargoFlash" },
+    { href: "/inventory", label: "Stok kargo", icon: Boxes, aksi: "Lihat stok dan kartu stok" },
   ] },
   { label: "Data & sistem", items: [
     { href: "/master-data", label: "Master data", icon: Database, aksi: "Kelola master data" },
-    { href: "/integrasi", label: "Integrasi CargoFlash", icon: PlugZap, aksi: "Log integrasi dan kirim ulang" },
-    { href: "/pengaturan", label: "Pengguna & pengaturan", icon: Settings, aksi: "Kelola pengguna dan peran" },
+    { href: "/integrations", label: "Integrasi CargoFlash", icon: PlugZap, aksi: "Log integrasi dan kirim ulang" },
+    { href: "/settings", label: "Pengguna & pengaturan", icon: Settings, aksi: "Kelola pengguna dan peran" },
     { href: "/audit", label: "Audit trail", icon: History, aksi: "Audit trail" },
   ] },
-  { label: "Perangkat & bantuan", items: [{ href: "/notifikasi", label: "Notifikasi", icon: BellRing }, { href: "/mobile", label: "Aplikasi mobile", icon: Smartphone }, { href: "/panduan", label: "Panduan pengguna", icon: BookOpen }, { href: "/cakupan", label: "Cakupan fitur", icon: ListChecks }] },
+  { label: "Perangkat & bantuan", items: [{ href: "/notifications", label: "Notifikasi", icon: BellRing }, { href: "/mobile", label: "Aplikasi mobile", icon: Smartphone }, { href: "/guide", label: "Panduan pengguna", icon: BookOpen }, { href: "/coverage", label: "Cakupan fitur", icon: ListChecks }] },
 ]
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -118,14 +118,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <DropdownMenuLabel className="flex items-center justify-between">Notifikasi untuk {role}<button className="text-xs font-normal text-primary" onClick={() => useWms.getState().markNotifsRead()}>Tandai dibaca</button></DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {notifs.slice(0, 6).map((n, i) => (
-                  <DropdownMenuItem key={i} className="flex-col items-start gap-0.5" onClick={() => router.push("/notifikasi")}>
+                  <DropdownMenuItem key={i} className="flex-col items-start gap-0.5" onClick={() => router.push("/notifications")}>
                     <span className={`text-sm ${n.baca ? "text-muted-foreground" : "font-medium"}`}>{n.teks}</span>
                     <span className="text-xs text-muted-foreground">{n.id} · {fmtDT(n.waktu)} · {n.kanal}</span>
                   </DropdownMenuItem>
                 ))}
                 {!notifs.length && <div className="p-3 text-sm text-muted-foreground">Tidak ada notifikasi untuk peran ini.</div>}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push("/notifikasi")}>Lihat semua notifikasi</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push("/notifications")}>Lihat semua notifikasi</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <Button variant="outline" size="icon" aria-label="Reset data demo" title="Reset data demo" onClick={() => useWms.getState().reset()}><RotateCw className="size-4" /></Button>
