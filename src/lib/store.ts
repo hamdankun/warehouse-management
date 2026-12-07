@@ -10,7 +10,8 @@ import { ROLES, accessMatrix } from "@/lib/mock"
 import * as seed from "@/lib/seed"
 import * as cseed from "@/lib/cargo-seed"
 import type { Awb, CargoException, Flight, Uld } from "@/lib/cargo-types"
-import { awbNo } from "@/lib/cargo"
+import { awbNo, commodityDocs, weightDelta } from "@/lib/cargo"
+import { cf } from "@/lib/cargoflash"
 import type { CfMsg } from "@/lib/cargoflash"
 import type * as T from "@/lib/types"
 
@@ -689,6 +690,59 @@ const actions = (set: (f: (s: State) => void) => void, get: () => State) => {
         notify(s, "N-01", `AWB baru dari CargoFlash: ${no}`, "blue", "Aplikasi", ["Operator", "Supervisor"]); msg = `AWB ${no} masuk berstatus Menunggu`
       })
       toast[msg.startsWith("Ditolak") ? "error" : "success"](msg)
+    },
+    /* --- Kargo udara: penerimaan per koli (Fitur 1) --- */
+    scanPiece(awb: string, pieceId: string, d: { kg: number; p: number; l: number; t: number; foto?: string[]; zona: string }) {
+      return run((s) => {
+        if (!may("Penerimaan kargo per koli", "T")) return "Peran Anda tidak dapat menerima kargo."
+        const a = s.awbs.find((x) => x.no === awb); if (!a) return "AWB tidak ditemukan."
+        if (["Ditolak", "Dirilis", "Diterima"].includes(a.status)) return `AWB sudah berstatus ${a.status}.`
+        if (!pieceId.startsWith(awb)) return `Koli ${pieceId} bukan milik AWB ${awb}.`
+        if (a.pieces.some((x) => x.id === pieceId)) return `Koli ${pieceId} sudah dipindai.`
+        if (a.pieces.length >= a.koliTotal) return `Semua ${a.koliTotal} koli sudah dipindai.`
+        if (!(d.kg > 0)) return "Berat koli wajib diisi."
+        a.pieces.push({ id: pieceId, awb, kg: d.kg, p: d.p, l: d.l, t: d.t, foto: d.foto ?? [], zona: d.zona, waktu: nowIso() })
+        a.status = "Diterima sebagian"; if (!a.diterimaPada) a.diterimaPada = nowIso()
+        audit(s, `AWB ${awb}`, "Scan koli", `${a.pieces.length - 1}/${a.koliTotal}`, `${a.pieces.length}/${a.koliTotal} · ${pieceId} · ${d.kg} kg @${d.zona}`)
+      }, `Koli ${pieceId} dipindai`)
+    },
+    toggleChecklist(awb: string, item: string) {
+      set((s) => { const a = s.awbs.find((x) => x.no === awb); if (!a) return; a.dokumen = a.dokumen.includes(item) ? a.dokumen.filter((x) => x !== item) : [...a.dokumen, item] })
+    },
+    finishAcceptance(awb: string) {
+      return run((s) => {
+        if (!may("Penerimaan kargo per koli", "T")) return "Peran Anda tidak dapat menerima kargo."
+        const a = s.awbs.find((x) => x.no === awb)!
+        if (a.pieces.length < a.koliTotal) return `Kurang ${a.koliTotal - a.pieces.length} koli (${a.pieces.length}/${a.koliTotal}) — lengkapi atau catat kejadian kekurangan.`
+        const miss = commodityDocs(a.komoditas).filter((d) => !a.dokumen.includes(d))
+        if (miss.length) return `Dokumen wajib belum lengkap: ${miss.join(", ")}.`
+        const w = weightDelta(a.beratDeklarasi, a.pieces, s.settings.divisorVol)
+        a.status = "Diterima"
+        audit(s, `AWB ${awb}`, "Selesai diterima", "Diterima sebagian", `Diterima (${a.pieces.length} koli, tertagih ${w.chargeableKg} kg)`)
+        push(s, cf.acceptance({ awb, pieces: a.pieces.length, kg: w.actualKg, chargeableKg: w.chargeableKg }))
+      }, "Penerimaan selesai — dikirim ke CargoFlash")
+    },
+    rejectAwb(awb: string, alasan: string) {
+      return run((s) => {
+        if (!may("Penerimaan kargo per koli", "T")) return "Peran Anda tidak dapat menolak kargo."
+        if (!alasan.trim()) return "Alasan penolakan wajib diisi."
+        const a = s.awbs.find((x) => x.no === awb)!
+        audit(s, `AWB ${awb}`, "Tolak dan kembalikan", a.status, alasan); a.status = "Ditolak"; a.tolak = { alasan }
+      }, "AWB ditolak — kargo dikembalikan ke pengirim")
+    },
+    /* --- Kargo udara: selisih berat (Fitur 2) --- */
+    sendWeightDelta(awb: string) {
+      return run((s) => {
+        if (!may("Kirim selisih berat ke CargoFlash", "T")) return "Peran Anda tidak dapat mengirim selisih berat."
+        const a = s.awbs.find((x) => x.no === awb)!
+        if (a.selisihTerkirim !== undefined) return `Selisih AWB ${awb} sudah dikirim (${a.selisihTerkirim} kg).`
+        const w = weightDelta(a.beratDeklarasi, a.pieces, s.settings.divisorVol)
+        if (w.missingDims) return "Dimensi koli belum lengkap — lengkapi dulu sebelum mengirim selisih."
+        if (w.deltaKg <= 0) return "Tidak ada selisih berat yang perlu dikirim."
+        a.selisihTerkirim = w.deltaKg
+        audit(s, `AWB ${awb}`, "Kirim selisih berat", `${a.beratDeklarasi} kg`, `${w.chargeableKg} kg (+${w.deltaKg})`)
+        push(s, cf.weightDelta({ awb, deltaKg: w.deltaKg }))
+      }, "Selisih berat dikirim ke CargoFlash CRA")
     },
     markNotifsRead() { set((s) => { s.notifs.forEach((n) => (n.baca = true)) }) },
   }

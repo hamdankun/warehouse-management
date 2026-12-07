@@ -11,6 +11,9 @@ export const STATUS_TONE: Record<string, Tone> = {
   "Sedang packing": "amber", "Siap kirim": "teal", Dikirim: "green", Ditahan: "red",
   // task
   Ditugaskan: "blue", Berjalan: "amber", Exception: "red",
+  // kargo udara
+  Diterima: "green", Tiba: "blue", Dibangun: "teal", Dimuat: "teal", Terbuka: "amber", Eskalasi: "red",
+  Aman: "green", Berisiko: "amber", Terlewat: "red", Siap: "teal", Berangkat: "gray", Terjadwal: "gray", Tertunda: "amber",
   // stok
   Tersedia: "green", "Dalam proses": "blue", Karantina: "amber", Rusak: "red", Kedaluwarsa: "red",
   // integrasi
@@ -225,6 +228,10 @@ export const accessMatrix: { aksi: string; v: string[] }[] = [
   { aksi: "Pengaturan sistem dan penomoran", v: ["-", "-", "-", "-", "T", "B"] },
   { aksi: "Kelola pengguna dan peran", v: ["-", "-", "-", "-", "T", "B"] },
   { aksi: "Audit trail", v: ["-", "-", "-", "B", "B", "B"] },
+  { aksi: "Penerimaan kargo per koli", v: ["T", "T", "T", "B", "-", "B"] },
+  { aksi: "Kirim selisih berat ke CargoFlash", v: ["-", "T", "T", "B", "-", "B"] },
+  { aksi: "Serah terima dan pengeluaran kargo", v: ["T", "T", "T", "B", "-", "B"] },
+  { aksi: "Catat dan tutup kejadian kargo", v: ["T", "T", "T", "B", "-", "B"] },
 ]
 
 export const notifications = [
