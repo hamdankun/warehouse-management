@@ -26,3 +26,6 @@ export type CargoException = {
   id: string; awb: string; piece?: string; jenis: ExceptionKind; sebab: string; foto: string[]
   status: "Terbuka" | "Eskalasi" | "Selesai"; dibuka: string; slaJam: number; oleh: string; hold: boolean; tindakan?: string
 }
+
+/** Dokumen yang harus ditunjukkan saat serah terima kargo ke penerima/agen */
+export const RELEASE_DOCS = ["Delivery Order", "Dokumen izin kepabeanan"]

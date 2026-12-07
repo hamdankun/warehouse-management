@@ -9,8 +9,8 @@ import { readSession } from "@/lib/role"
 import { ROLES, accessMatrix } from "@/lib/mock"
 import * as seed from "@/lib/seed"
 import * as cseed from "@/lib/cargo-seed"
-import type { Awb, CargoException, Flight, Uld } from "@/lib/cargo-types"
-import { awbNo, commodityDocs, weightDelta } from "@/lib/cargo"
+import { RELEASE_DOCS, type Awb, type CargoException, type Flight, type Uld } from "@/lib/cargo-types"
+import { awbNo, commodityDocs, releaseBlockers, storageCharge, weightDelta } from "@/lib/cargo"
 import { cf } from "@/lib/cargoflash"
 import type { CfMsg } from "@/lib/cargoflash"
 import type * as T from "@/lib/types"
@@ -743,6 +743,26 @@ const actions = (set: (f: (s: State) => void) => void, get: () => State) => {
         audit(s, `AWB ${awb}`, "Kirim selisih berat", `${a.beratDeklarasi} kg`, `${w.chargeableKg} kg (+${w.deltaKg})`)
         push(s, cf.weightDelta({ awb, deltaKg: w.deltaKg }))
       }, "Selisih berat dikirim ke CargoFlash CRA")
+    },
+    /* --- Kargo udara: serah terima (Fitur 4) --- */
+    releaseAwb(awb: string, d: { penerima: string; idDok: string; dokumen: string[]; ttd: boolean }) {
+      return run((s) => {
+        if (!may("Serah terima dan pengeluaran kargo", "T")) return "Peran Anda tidak dapat melakukan serah terima."
+        const a = s.awbs.find((x) => x.no === awb)!
+        if (a.status !== "Tiba") return `AWB berstatus ${a.status} — hanya kargo yang sudah tiba yang dapat dirilis.`
+        const hold = s.exceptions.filter((e) => e.awb === awb && e.hold && e.status !== "Selesai").length
+        const why = releaseBlockers({ piecesAccepted: a.pieces.length, piecesTotal: a.koliTotal, holdExceptions: hold, docsHave: d.dokumen, docsNeed: RELEASE_DOCS })
+        if (!d.penerima.trim()) why.push("Nama penerima wajib diisi")
+        if (!d.idDok.trim()) why.push("Nomor identitas penerima wajib diisi")
+        if (!d.ttd) why.push("Tanda tangan penerima belum ada")
+        if (why.length) return `Serah terima ditahan: ${why.join("; ")}.`
+        const hours = Math.max(0, (Date.parse(nowIso()) - Date.parse(a.diterimaPada ?? nowIso())) / 3600000)
+        const kg = a.pieces.reduce((n, p) => n + p.kg, 0)
+        const biayaSimpan = storageCharge(hours, s.settings.freeJam, s.settings.tarifSimpanKgHari, kg)
+        a.status = "Dirilis"; a.rilis = { oleh: who(), waktu: nowIso(), penerima: d.penerima.trim(), idDok: d.idDok.trim(), dokumen: d.dokumen, ttd: d.ttd, biayaSimpan }
+        audit(s, `AWB ${awb}`, "Serah terima", "Tiba", `Dirilis ke ${d.penerima.trim()} (ID ${d.idDok.trim()}), biaya simpan Rp ${biayaSimpan}`)
+        push(s, cf.release({ awb, penerima: d.penerima.trim(), biayaSimpan }))
+      }, "Kargo dirilis — serah terima tercatat dan dikirim ke CargoFlash")
     },
     markNotifsRead() { set((s) => { s.notifs.forEach((n) => (n.baca = true)) }) },
   }
