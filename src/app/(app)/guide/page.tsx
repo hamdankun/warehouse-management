@@ -165,6 +165,40 @@ const Kartu = ({ s }: { s: Sec }) => (
   </section>
 )
 
+const Box = ({ t, d, tone = "" }: { t: string; d?: string; tone?: string }) => <div className={`rounded-md border p-2.5 text-sm ${tone}`}><p className="font-medium">{t}</p>{d && <p className="mt-0.5 text-xs text-muted-foreground">{d}</p>}</div>
+const Down = () => <div aria-hidden className="py-1 text-center text-muted-foreground">↓</div>
+
+function Flow() {
+  return (
+    <div className="space-y-0 text-center">
+      <Box t="Kargo tiba di terminal" d="Pindai setiap koli terhadap AWB" tone="bg-muted/40" />
+      <Down />
+      <Box t="Penerimaan per koli" d="Dokumen wajib dicek, berat dan dimensi dicatat, foto bila perlu" />
+      <Down />
+      <div className="grid gap-2 sm:grid-cols-2">
+        <div><Box t="Tidak memenuhi syarat → Tolak" d="Alasan wajib diisi. Status Ditolak, kargo dikembalikan ke pengirim" tone="border-red-300 bg-red-50" /></div>
+        <div><Box t="Semua koli dan dokumen lengkap → Diterima" d="Pesan penerimaan dikirim ke CargoFlash" tone="border-green-300 bg-green-50" /></div>
+      </div>
+      <Down />
+      <p className="text-xs text-muted-foreground">Setelah Diterima, tiga hal berjalan bersamaan</p>
+      <div className="mt-1 grid gap-2 sm:grid-cols-3">
+        <Box t="Selisih berat" d="Berat tertagih > deklarasi? Kirim selisihnya ke CargoFlash" />
+        <Box t="Papan cut-off" d="Siap sebelum cut-off? Terlewat? Tertinggal pesawat?" />
+        <Box t="Kejadian (kapan saja)" d="Rusak, kurang, basah. Bisa menahan kargo" tone="border-amber-300 bg-amber-50" />
+      </div>
+      <Down />
+      <Box t="Penerbangan berangkat dan tiba → status Tiba" d="AWB berada di terminal tujuan, siap diserahkan" />
+      <Down />
+      <Box t="Serah terima" d="Nama penerima, nomor identitas, dokumen, tanda tangan" />
+      <Down />
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Box t="Ditahan bila" d="Koli kurang · ada kejadian yang menahan kargo · dokumen kurang. Semua alasan ditampilkan sekaligus" tone="border-red-300 bg-red-50" />
+        <Box t="Lengkap → Dirilis" d="Biaya simpan dicatat dan pesan rilis dikirim ke CargoFlash" tone="border-green-300 bg-green-50" />
+      </div>
+    </div>
+  )
+}
+
 const Judul = ({ id, children }: { id: string; children: React.ReactNode }) => <h2 id={id} className="scroll-mt-20 pt-2 text-lg font-semibold">{children}</h2>
 
 export default function GuidePage() {
@@ -191,6 +225,8 @@ export default function GuidePage() {
 
         <Judul id="alur">Alur kerja kargo</Judul>
         <section className="rounded-lg border p-4 text-sm">
+          <Flow />
+          <h3 className="mb-2 mt-5 font-medium">Arti setiap status AWB</h3>
           <ol className="list-decimal space-y-1.5 pl-5">
             <li><b>Menunggu</b>: AWB sudah ada dari CargoFlash, kargo belum datang.</li>
             <li><b>Diterima sebagian</b>: sebagian koli sudah dipindai.</li>
