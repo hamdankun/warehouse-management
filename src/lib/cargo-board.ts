@@ -2,7 +2,7 @@ import { cutoffState, storageCharge, type CutoffState } from "@/lib/cargo"
 import type { Awb, Flight } from "@/lib/cargo-types"
 
 export const isReady = (a: Awb) => ["Diterima", "Dibangun", "Dimuat"].includes(a.status)
-const RANK: Record<CutoffState, number> = { Terlewat: 0, Berisiko: 1, Aman: 2, Siap: 3, Berangkat: 4 }
+const RANK: Record<CutoffState, number> = { Tertinggal: 0, Terlewat: 1, Berisiko: 2, Aman: 3, Siap: 4, Berangkat: 5 }
 
 /** Papan per penerbangan keluar dari CGK: status cut-off setiap AWB, AWB berisiko lebih dulu */
 export function flightBoard(flights: Flight[], awbs: Awb[], now: number, riskMin: number) {
@@ -10,7 +10,7 @@ export function flightBoard(flights: Flight[], awbs: Awb[], now: number, riskMin
     const rows = awbs.filter((a) => a.flight === f.kode && a.asal === "CGK" && a.status !== "Ditolak")
       .map((awb) => ({ awb, state: cutoffState(now, Date.parse(f.cutoff), Date.parse(f.berangkat), isReady(awb), riskMin) }))
       .sort((x, y) => RANK[x.state] - RANK[y.state])
-    return { flight: f, rows, atRisk: rows.filter((r) => r.state === "Terlewat" || r.state === "Berisiko").length }
+    return { flight: f, rows, atRisk: rows.filter((r) => r.state === "Tertinggal" || r.state === "Terlewat" || r.state === "Berisiko").length }
   })
 }
 

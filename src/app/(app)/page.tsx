@@ -20,7 +20,7 @@ function Tile({ icon: Icon, label, value, hint, tone }: { icon: typeof Clock; la
 export default function DashboardPage() {
   const awbs = useWms((s) => s.awbs); const flights = useWms((s) => s.flights); const exc = useWms((s) => s.exceptions); const st = useWms((s) => s.settings); const now = useNow()
   const board = flightBoard(flights, awbs, now, st.riskMenit)
-  const risky = board.flatMap((b) => b.rows.filter((r) => r.state === "Terlewat" || r.state === "Berisiko").map((r) => ({ ...r, f: b.flight })))
+  const risky = board.flatMap((b) => b.rows.filter((r) => r.state === "Tertinggal" || r.state === "Terlewat" || r.state === "Berisiko").map((r) => ({ ...r, f: b.flight })))
   const stay = awbs.filter(inWarehouse).map((a) => dwell(a, now, st.freeJam, st.tarifSimpanKgHari))
   const avg = stay.length ? stay.reduce((n, d) => n + d.hours, 0) / stay.length : 0
   const recovered = awbs.reduce((n, a) => n + (a.selisihTerkirim ?? 0), 0)
@@ -29,7 +29,7 @@ export default function DashboardPage() {
     <>
       <PageHeader title="Dashboard terminal kargo" desc="Ringkasan operasional Garuda Logistics: kesiapan menuju cut-off, lama simpan, selisih berat, dan kejadian terbuka." />
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile icon={PlaneTakeoff} label="Penerbangan berisiko" value={String(board.filter((b) => b.atRisk > 0).length)} hint={`${risky.length} AWB belum siap menjelang cut-off`} tone={risky.length ? "text-red-700" : ""} />
+        <Tile icon={PlaneTakeoff} label="Penerbangan berisiko" value={String(board.filter((b) => b.atRisk > 0).length)} hint={`${risky.length} AWB belum siap menjelang cut-off atau sudah tertinggal`} tone={risky.length ? "text-red-700" : ""} />
         <Tile icon={Clock} label="Rata-rata lama simpan" value={`${avg.toFixed(1)} jam`} hint={`${stay.filter((d) => d.freeLeft < 0).length} AWB melewati masa gratis`} />
         <Tile icon={Scale} label="Berat dipulihkan" value={`${recovered} kg`} hint="selisih berat terkirim ke CargoFlash" />
         <Tile icon={AlertTriangle} label="Kejadian terbuka" value={String(open)} hint="kerusakan, kekurangan, dan lainnya" tone={open ? "text-amber-700" : ""} />

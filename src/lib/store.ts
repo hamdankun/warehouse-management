@@ -3,13 +3,13 @@ import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 import { immer } from "zustand/middleware/immer"
 import { toast } from "sonner"
-import { TODAY, nowIso } from "@/lib/clock"
+import { nowIso } from "@/lib/clock"
 import { readSession } from "@/lib/role"
 import { ROLES, accessMatrix } from "@/lib/mock"
 import * as seed from "@/lib/seed"
 import * as cseed from "@/lib/cargo-seed"
 import { RELEASE_DOCS, type Awb, type CargoException, type Flight, type Uld } from "@/lib/cargo-types"
-import { awbNo, commodityDocs, releaseBlockers, storageCharge, weightDelta } from "@/lib/cargo"
+import { awbNo, commodityDocs, pieceIdOk, releaseBlockers, storageCharge, weightDelta } from "@/lib/cargo"
 import { cf, type CfMsg } from "@/lib/cargoflash"
 import type * as T from "@/lib/types"
 
@@ -47,6 +47,9 @@ function enqueue(s: State, endpoint: string, ref: string, payload: object) {
   s.msgs.unshift({ id, arah: "Keluar", endpoint, ref, waktu: nowIso(), status: online ? "Berhasil" : "Mencoba ulang", percobaan: 1, pesan: online ? "200 OK" : "503 Service Unavailable — CargoFlash tidak dapat dihubungi; antre dan dicoba ulang", key: crypto.randomUUID(), payload: JSON.stringify(payload, null, 2) })
 }
 const push = (s: State, m: CfMsg) => enqueue(s, m.endpoint, m.ref, m.payload)
+
+/** Status AWB yang masih boleh dipindai, dicentang, diselesaikan, atau ditolak */
+const OPEN_ACCEPT = ["Menunggu", "Diterima sebagian"]
 
 /* ---------- actions ---------- */
 export type Actions = ReturnType<typeof actions>
@@ -90,6 +93,7 @@ const actions = (set: (f: (s: State) => void) => void, get: () => State) => {
     },
     updateSettings(p: Partial<T.Settings>) {
       if (!may("Pengaturan sistem dan penomoran", "T")) return no("Hanya Admin sistem / IT yang dapat mengubah pengaturan.")
+      if ((["divisorVol", "riskMenit", "freeJam", "tarifSimpanKgHari"] as const).some((k) => p[k] !== undefined && !(p[k]! > (k === "divisorVol" ? 0 : -1)))) return no("Nilai parameter tidak valid.", "Pembagi volumetrik harus lebih dari 0; lainnya tidak boleh negatif.")
       return run((s) => { const d = diffStr(s.settings, p); audit(s, "Pengaturan sistem", "Ubah", d.sebelum, d.sesudah); Object.assign(s.settings, p) }, "Pengaturan disimpan — berlaku tanpa restart")
     },
 
@@ -137,8 +141,8 @@ const actions = (set: (f: (s: State) => void) => void, get: () => State) => {
       return run((s) => {
         if (!may("Penerimaan kargo per koli", "T")) return "Peran Anda tidak dapat menerima kargo."
         const a = s.awbs.find((x) => x.no === awb); if (!a) return "AWB tidak ditemukan."
-        if (["Ditolak", "Dirilis", "Diterima"].includes(a.status)) return `AWB sudah berstatus ${a.status}.`
-        if (!pieceId.startsWith(awb)) return `Koli ${pieceId} bukan milik AWB ${awb}.`
+        if (!OPEN_ACCEPT.includes(a.status)) return `AWB sudah berstatus ${a.status}.`
+        if (!pieceIdOk(awb, pieceId, a.koliTotal)) return `Nomor koli ${pieceId} tidak sah untuk AWB ${awb} (format ${awb}-P01…P${String(a.koliTotal).padStart(2, "0")}).`
         if (a.pieces.some((x) => x.id === pieceId)) return `Koli ${pieceId} sudah dipindai.`
         if (a.pieces.length >= a.koliTotal) return `Semua ${a.koliTotal} koli sudah dipindai.`
         if (!(d.kg > 0)) return "Berat koli wajib diisi."
@@ -148,12 +152,20 @@ const actions = (set: (f: (s: State) => void) => void, get: () => State) => {
       }, `Koli ${pieceId} dipindai`)
     },
     toggleChecklist(awb: string, item: string) {
-      set((s) => { const a = s.awbs.find((x) => x.no === awb); if (!a) return; a.dokumen = a.dokumen.includes(item) ? a.dokumen.filter((x) => x !== item) : [...a.dokumen, item] })
+      return run((s) => {
+        if (!may("Penerimaan kargo per koli", "T")) return "Peran Anda tidak dapat mengubah checklist dokumen."
+        const a = s.awbs.find((x) => x.no === awb); if (!a) return "AWB tidak ditemukan."
+        if (!OPEN_ACCEPT.includes(a.status)) return `AWB sudah berstatus ${a.status}.`
+        const had = a.dokumen.includes(item)
+        a.dokumen = had ? a.dokumen.filter((x) => x !== item) : [...a.dokumen, item]
+        audit(s, `AWB ${awb}`, "Checklist dokumen", had ? "Ada" : "Belum ada", `${item}: ${had ? "dicabut" : "dicentang"}`)
+      })
     },
     finishAcceptance(awb: string) {
       return run((s) => {
         if (!may("Penerimaan kargo per koli", "T")) return "Peran Anda tidak dapat menerima kargo."
         const a = s.awbs.find((x) => x.no === awb)!
+        if (!OPEN_ACCEPT.includes(a.status)) return `AWB sudah berstatus ${a.status}.`
         if (a.pieces.length < a.koliTotal) return `Kurang ${a.koliTotal - a.pieces.length} koli (${a.pieces.length}/${a.koliTotal}) — lengkapi atau catat kejadian kekurangan.`
         const miss = commodityDocs(a.komoditas).filter((d) => !a.dokumen.includes(d))
         if (miss.length) return `Dokumen wajib belum lengkap: ${miss.join(", ")}.`
@@ -168,6 +180,7 @@ const actions = (set: (f: (s: State) => void) => void, get: () => State) => {
         if (!may("Penerimaan kargo per koli", "T")) return "Peran Anda tidak dapat menolak kargo."
         if (!alasan.trim()) return "Alasan penolakan wajib diisi."
         const a = s.awbs.find((x) => x.no === awb)!
+        if (!OPEN_ACCEPT.includes(a.status)) return `AWB berstatus ${a.status} — hanya AWB yang belum selesai diterima yang dapat ditolak.`
         audit(s, `AWB ${awb}`, "Tolak dan kembalikan", a.status, alasan); a.status = "Ditolak"; a.tolak = { alasan }
       }, "AWB ditolak — kargo dikembalikan ke pengirim")
     },
@@ -176,6 +189,7 @@ const actions = (set: (f: (s: State) => void) => void, get: () => State) => {
       return run((s) => {
         if (!may("Kirim selisih berat ke CargoFlash", "T")) return "Peran Anda tidak dapat mengirim selisih berat."
         const a = s.awbs.find((x) => x.no === awb)!
+        if (a.status !== "Diterima") return `AWB berstatus ${a.status} — selesaikan penerimaan dulu agar selisih berat final.`
         if (a.selisihTerkirim !== undefined) return `Selisih AWB ${awb} sudah dikirim (${a.selisihTerkirim} kg).`
         const w = weightDelta(a.beratDeklarasi, a.pieces, s.settings.divisorVol)
         if (w.missingDims) return "Dimensi koli belum lengkap — lengkapi dulu sebelum mengirim selisih."
@@ -225,6 +239,7 @@ const actions = (set: (f: (s: State) => void) => void, get: () => State) => {
         if (!may("Catat dan tutup kejadian kargo", "T")) return "Peran Anda tidak dapat menutup kejadian."
         if (!tindakan.trim()) return "Tindakan penyelesaian wajib diisi."
         const e = s.exceptions.find((x) => x.id === id)!
+        if (e.status === "Selesai") return `Kejadian ${id} sudah ditutup.`
         audit(s, `AWB ${e.awb}`, "Kejadian ditutup", e.status, `${id}: ${tindakan}`); e.status = "Selesai"; e.tindakan = tindakan; e.hold = false
       }, "Kejadian ditutup")
     },

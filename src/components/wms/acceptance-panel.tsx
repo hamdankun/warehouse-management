@@ -40,13 +40,13 @@ export function AcceptancePanel({ no }: { no: string }) {
       {!closed && (
         <div className="space-y-2 rounded-lg border p-3">
           <div className="flex items-center gap-2 font-medium"><ScanLine className="size-4" />Pindai koli</div>
-          <Field label="Nomor koli (barcode)"><Input value={id} onChange={(e) => setId(e.target.value)} className="font-mono" /></Field>
+          <Field label="Nomor koli (barcode)"><Input value={id} onChange={(e) => setId(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (acc.canDo) scan() } }} className="font-mono" autoFocus /></Field>
           <div className="grid grid-cols-4 gap-2">
             {(["kg", "p", "l", "t"] as const).map((k) => <Field key={k} label={k === "kg" ? "Berat (kg)" : k === "p" ? "P (cm)" : k === "l" ? "L (cm)" : "T (cm)"}><Input type="number" min={0} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></Field>)}
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Field label="Zona penyimpanan"><Pick value={zona} onChange={setZona} options={ZONES.map((z) => ({ value: z, label: z }))} /></Field>
-            <Field label="Foto kondisi (opsional)"><label className="flex h-9 cursor-pointer items-center gap-2 rounded-md border px-3 text-muted-foreground"><Camera className="size-4" />{foto.length ? `${foto.length} foto` : "Ambil foto"}<input type="file" accept="image/*" capture="environment" multiple className="hidden" onChange={(e) => setFoto([...e.target.files ?? []].map((x) => URL.createObjectURL(x)))} /></label></Field>
+            <Field label="Foto kondisi (opsional)"><span className="flex h-9 cursor-pointer items-center gap-2 rounded-md border px-3 text-muted-foreground focus-within:ring-2 focus-within:ring-ring"><Camera className="size-4" />{foto.length ? `${foto.length} foto` : "Ambil foto"}<input type="file" accept="image/*" capture="environment" multiple className="sr-only" onChange={(e) => setFoto([...e.target.files ?? []].map((x) => URL.createObjectURL(x)))} /></span></Field>
           </div>
           <Button type="button" disabled={!acc.canDo} onClick={scan}>Pindai koli</Button>
         </div>
@@ -68,7 +68,7 @@ export function AcceptancePanel({ no }: { no: string }) {
       {!closed && (
         <div className="flex flex-wrap items-end gap-2">
           <Button disabled={!acc.canDo} onClick={() => st().finishAcceptance(a.no)}><PackageCheck />Selesaikan penerimaan</Button>
-          <Input className="w-56" placeholder="Alasan tolak dan kembalikan" value={why} onChange={(e) => setWhy(e.target.value)} />
+          <Input className="w-56" aria-label="Alasan tolak dan kembalikan" placeholder="Alasan tolak dan kembalikan" value={why} onChange={(e) => setWhy(e.target.value)} />
           <Button variant="outline" disabled={!acc.canDo} onClick={() => st().rejectAwb(a.no, why)}><XCircle />Tolak</Button>
         </div>
       )}

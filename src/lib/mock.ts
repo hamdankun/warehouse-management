@@ -6,7 +6,7 @@ export const STATUS_TONE: Record<string, Tone> = {
   Menunggu: "amber", "Diterima sebagian": "purple", Selesai: "green", Dibatalkan: "red", Baru: "gray", Dirilis: "purple",
   // kargo udara
   Diterima: "green", Tiba: "blue", Dibangun: "teal", Dimuat: "teal", Terbuka: "amber", Eskalasi: "red",
-  Aman: "green", Berisiko: "amber", Terlewat: "red", Siap: "teal", Berangkat: "gray", Terjadwal: "gray", Tertunda: "amber",
+  Aman: "green", Berisiko: "amber", Terlewat: "red", Tertinggal: "red", Siap: "teal", Berangkat: "gray", Terjadwal: "gray", Tertunda: "amber",
   // integrasi
   Berhasil: "green", Gagal: "red", "Mencoba ulang": "amber",
   // persetujuan

@@ -22,8 +22,8 @@ export default function SelisihBeratPage() {
     { id: "v", header: "Volumetrik (kg)", sort: (r) => r.volKg, cell: (r) => r.volKg.toFixed(1), csv: (r) => r.volKg.toFixed(1) },
     { id: "c", header: "Tertagih (kg)", sort: (r) => r.chargeableKg, cell: (r) => <b>{r.chargeableKg}</b> },
     { id: "s", header: "Selisih (kg)", sort: (r) => r.deltaKg, cell: (r) => <span className={r.deltaKg > 0 ? "font-semibold text-red-700" : ""}>{r.deltaKg > 0 ? "+" : ""}{r.deltaKg}</span>, csv: (r) => r.deltaKg },
-    { id: "st", header: "Status", cell: (r) => r.missingDims ? <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-900">Dimensi belum diisi</Badge> : r.selisihTerkirim !== undefined ? <Badge variant="outline">Terkirim +{r.selisihTerkirim} kg</Badge> : r.deltaKg > 0 ? <Badge variant="outline" className="border-red-300 bg-red-50 text-red-800">Perlu dikirim</Badge> : "-", csv: (r) => (r.missingDims ? "Dimensi belum diisi" : r.selisihTerkirim ?? "") },
-    { id: "ac", header: "", cell: (r) => r.deltaKg > 0 && r.selisihTerkirim === undefined && <Button size="sm" disabled={!acc.canDo} onClick={(e) => { e.stopPropagation(); a().sendWeightDelta(r.no) }}><Send />Kirim ke CargoFlash</Button> },
+    { id: "st", header: "Status", cell: (r) => r.missingDims ? <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-900">Dimensi belum diisi</Badge> : r.selisihTerkirim !== undefined ? <Badge variant="outline">Terkirim +{r.selisihTerkirim} kg</Badge> : r.deltaKg > 0 ? <Badge variant="outline" className="border-red-300 bg-red-50 text-red-800">{r.status === "Diterima" ? "Perlu dikirim" : "Menunggu penerimaan selesai"}</Badge> : "-", csv: (r) => (r.missingDims ? "Dimensi belum diisi" : r.selisihTerkirim ?? "") },
+    { id: "ac", header: "", cell: (r) => r.deltaKg > 0 && r.selisihTerkirim === undefined && r.status === "Diterima" && <Button size="sm" disabled={!acc.canDo} onClick={(e) => { e.stopPropagation(); a().sendWeightDelta(r.no) }}><Send />Kirim ke CargoFlash</Button> },
   ]
   return (
     <>

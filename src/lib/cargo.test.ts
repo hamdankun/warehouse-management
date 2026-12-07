@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { awbNo, chargeableKg, cutoffState, commodityDocs, releaseBlockers, storageCharge, volumetricKg, weightDelta } from "./cargo.ts"
+import { awbNo, chargeableKg, pieceIdOk, cutoffState, commodityDocs, releaseBlockers, storageCharge, volumetricKg, weightDelta } from "./cargo.ts"
 
 const MIN = 60_000
 const HOUR = 60 * MIN
@@ -59,4 +59,25 @@ test("releaseBlockers lists every reason, and none when satisfied", () => {
 test("awbNo adds the mod-7 check digit", () => {
   assert.equal(awbNo(1234567), "126-12345675")
   assert.equal(awbNo(3456789), "126-34567890")
+})
+
+test("cutoffState flags unready cargo on a departed flight as Tertinggal", () => {
+  const dep = 10 * HOUR, cutoff = 7 * HOUR
+  assert.equal(cutoffState(11 * HOUR, cutoff, dep, false), "Tertinggal")
+  assert.equal(cutoffState(11 * HOUR, cutoff, dep, true), "Berangkat")
+})
+
+test("a zero or invalid divisor falls back to 6000 instead of Infinity", () => {
+  const p = [{ kg: 100, p: 120, l: 100, t: 80 }]
+  assert.equal(chargeableKg(p, 0), 160)
+  assert.ok(Number.isFinite(weightDelta(100, p, 0).deltaKg))
+})
+
+test("pieceIdOk accepts only the exact AWB piece id within the piece count", () => {
+  assert.equal(pieceIdOk("126-12345675", "126-12345675-P01", 10), true)
+  assert.equal(pieceIdOk("126-12345675", "126-12345675-P10", 10), true)
+  assert.equal(pieceIdOk("126-12345675", "126-12345675-P11", 10), false)
+  assert.equal(pieceIdOk("126-12345675", "126-12345675-P00", 10), false)
+  assert.equal(pieceIdOk("126-12345675", "126-12345675-P01126-12345675-P02", 10), false)
+  assert.equal(pieceIdOk("126-12345675", "126-99999999-P01", 10), false)
 })
