@@ -3,8 +3,8 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect } from "react"
 import {
-  Bell, BellRing, BookOpen, Boxes, ListChecks, LogOut, RotateCw, ClipboardCheck, ClipboardList, Database, FileBarChart, History, LayoutDashboard, PackageCheck,
-  PackageOpen, PackagePlus, PlugZap, RotateCcw, Settings, Smartphone, Truck, Warehouse,
+  AlertTriangle, Bell, BellRing, BookOpen, Boxes, ListChecks, LogOut, RotateCw, ClipboardCheck, Database, FileBarChart, History, LayoutDashboard,
+  PackagePlus, PlaneTakeoff, PlugZap, Scale, Settings, Smartphone, Truck, Warehouse,
 } from "lucide-react"
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
@@ -25,24 +25,24 @@ const groups: { label: string; items: Nav[] }[] = [
     { href: "/", label: "Dashboard", icon: LayoutDashboard, aksi: "Dashboard dan laporan" },
     { href: "/laporan", label: "Laporan", icon: FileBarChart, aksi: "Dashboard dan laporan" },
   ] },
-  { label: "Operasi", items: [
-    { href: "/inbound", label: "Dokumen masuk (ASN/PO)", icon: PackagePlus, aksi: "Buat dan ubah order masuk dan keluar" },
-    { href: "/outbound", label: "Order keluar", icon: Truck, aksi: "Buat dan ubah order masuk dan keluar" },
-    { href: "/tugas", label: "Papan tugas", icon: ClipboardList, aksi: "Picking dan packing" },
-    { href: "/retur", label: "Retur", icon: RotateCcw, aksi: "Buat dan ubah order masuk dan keluar" },
+  { label: "Operasi kargo", items: [
+    { href: "/penerimaan", label: "Penerimaan kargo", icon: PackagePlus, aksi: "Penerimaan kargo per koli" },
+    { href: "/cutoff", label: "Cut-off penerbangan", icon: PlaneTakeoff, aksi: "Lihat stok dan kartu stok" },
+    { href: "/pengeluaran", label: "Pengeluaran & serah terima", icon: Truck, aksi: "Serah terima dan pengeluaran kargo" },
+    { href: "/kejadian", label: "Kejadian & kerusakan", icon: AlertTriangle, aksi: "Catat dan tutup kejadian kargo", badge: "pending" },
   ] },
-  { label: "Stok", items: [
-    { href: "/stok", label: "Stok & kartu stok", icon: Boxes, aksi: "Lihat stok dan kartu stok" },
-    { href: "/penyesuaian", label: "Penyesuaian & persetujuan", icon: PackageCheck, aksi: "Penyesuaian stok", badge: "pending" },
-    { href: "/cycle-count", label: "Cycle count & opname", icon: ClipboardCheck, aksi: "Kerjakan cycle count" },
+  { label: "Kontrol", items: [
+    { href: "/selisih-berat", label: "Selisih berat", icon: Scale, aksi: "Kirim selisih berat ke CargoFlash" },
+    { href: "/stok", label: "Stok kargo", icon: Boxes, aksi: "Lihat stok dan kartu stok" },
+    { href: "/cycle-count", label: "Audit stok kargo", icon: ClipboardCheck, aksi: "Kerjakan cycle count" },
   ] },
   { label: "Data & sistem", items: [
     { href: "/master-data", label: "Master data", icon: Database, aksi: "Kelola master data" },
-    { href: "/integrasi", label: "Log integrasi", icon: PlugZap, aksi: "Log integrasi dan kirim ulang" },
+    { href: "/integrasi", label: "Integrasi CargoFlash", icon: PlugZap, aksi: "Log integrasi dan kirim ulang" },
     { href: "/pengaturan", label: "Pengguna & pengaturan", icon: Settings, aksi: "Kelola pengguna dan peran" },
     { href: "/audit", label: "Audit trail", icon: History, aksi: "Audit trail" },
   ] },
-  { label: "Perangkat & bantuan", items: [{ href: "/notifikasi", label: "Notifikasi", icon: BellRing }, { href: "/mobile", label: "Aplikasi mobile", icon: Smartphone }, { href: "/panduan", label: "Panduan pengguna", icon: BookOpen }, { href: "/cakupan", label: "Cakupan PRD", icon: ListChecks }] },
+  { label: "Perangkat & bantuan", items: [{ href: "/notifikasi", label: "Notifikasi", icon: BellRing }, { href: "/mobile", label: "Aplikasi mobile", icon: Smartphone }, { href: "/panduan", label: "Panduan pengguna", icon: BookOpen }, { href: "/cakupan", label: "Cakupan fitur", icon: ListChecks }] },
 ]
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -51,7 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const notifs = useWms((x) => x.notifs).filter((n) => n.peran.includes(role))
   const unread = notifs.filter((n) => !n.baca).length
-  const pending = useWms((x) => x.adjustments.filter((a) => a.status === "Menunggu persetujuan").length)
+  const pending = useWms((x) => x.exceptions).filter((e) => e.status !== "Selesai").length
   useEffect(() => { if (ready && !user) router.replace("/login") }, [ready, user, router])
   if (!ready || !user) return <div hidden>{children}</div> // tetap dirender (tersembunyi) sampai sesi terbaca
   const allowed = (n: Nav) => !n.aksi || accessMatrix.find((r) => r.aksi === n.aksi)?.v[ROLES.indexOf(role)] !== "-"
@@ -65,7 +65,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Warehouse className="size-5" /></div>
             <div className="leading-tight">
               <div className="font-semibold">WMS Garuda</div>
-              <div className="text-xs text-muted-foreground">Prototype v2.0</div>
+              <div className="text-xs text-muted-foreground">Terminal kargo · Prototype</div>
             </div>
           </div>
         </SidebarHeader>
