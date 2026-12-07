@@ -181,4 +181,5 @@ export const seedUsers: User[] = [
 export const seedSettings: Settings = {
   toleransi: 0, ambangUnit: 10, ambangPct: 1, recountPct: 2, recountUnit: 5, cutoff: "15:00", kedaluwarsaHari: [30, 60, 90],
   fmtAsn: "ASN-{YYYY}-{000000}", fmtSo: "SO-{YYYY}-{000000}", fmtGrn: "GRN-{YYYY}-{000000}", fmtSj: "SJ-{YYYY}-{000000}", mfaAdmin: true,
+  divisorVol: 6000, cutoffMenit: 180, riskMenit: 60, freeJam: 24, tarifSimpanKgHari: 500,
 }

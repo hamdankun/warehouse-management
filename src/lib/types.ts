@@ -82,4 +82,6 @@ export type User = { nama: string; email: string; peran: string; gudang: string;
 export type Settings = {
   toleransi: number; ambangUnit: number; ambangPct: number; recountPct: number; recountUnit: number
   cutoff: string; kedaluwarsaHari: number[]; fmtAsn: string; fmtSo: string; fmtGrn: string; fmtSj: string; mfaAdmin: boolean
+  // kargo udara — asumsi awal, ganti setelah klien memberi angka resmi
+  divisorVol: number; cutoffMenit: number; riskMenit: number; freeJam: number; tarifSimpanKgHari: number
 }

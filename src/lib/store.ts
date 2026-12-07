@@ -8,17 +8,21 @@ import { expired, serialHas, sisaUmurPct, splitSerial, sscc, suggestPutaway, use
 import { readSession } from "@/lib/role"
 import { ROLES, accessMatrix } from "@/lib/mock"
 import * as seed from "@/lib/seed"
+import * as cseed from "@/lib/cargo-seed"
+import type { Awb, CargoException, Flight, Uld } from "@/lib/cargo-types"
 import type * as T from "@/lib/types"
 
 export type State = {
   items: T.Item[]; locations: T.Location[]; partners: T.Partner[]; stock: T.StockRow[]; tx: T.Tx[]
   inbound: T.Inbound[]; outbound: T.Outbound[]; tasks: T.Task[]; counts: T.Count[]; adjustments: T.Adjustment[]; returns: T.Rma[]
   msgs: T.Msg[]; audit: T.Audit[]; notifs: T.Notif[]; users: T.User[]; settings: T.Settings; erpOnline: boolean; seq: number
+  awbs: Awb[]; flights: Flight[]; ulds: Uld[]; exceptions: CargoException[]
 }
 const initial = (): State => ({
   items: seed.seedItems, locations: seed.seedLocations, partners: seed.seedPartners, stock: seed.seedStock, tx: seed.seedTx(),
   inbound: seed.seedInbound, outbound: seed.seedOutbound, tasks: seed.seedTasks, counts: seed.seedCounts, adjustments: seed.seedAdjustments,
   returns: seed.seedReturns, msgs: seed.seedMsgs, audit: seed.seedAudit, notifs: seed.seedNotifs, users: seed.seedUsers, settings: seed.seedSettings, erpOnline: true, seq: 100,
+  awbs: cseed.seedAwbs, flights: cseed.seedFlights, ulds: cseed.seedUlds, exceptions: cseed.seedExceptions,
 })
 
 /* ---------- util ---------- */
@@ -717,6 +721,6 @@ function releaseOrderStock(s: State, o: T.Outbound) {
 export const useWms = create<State & Actions>()(
   persist(
     immer((set, get) => ({ ...initial(), ...actions((f) => set(f), get as () => State) })),
-    { name: "wms-data-v1", storage: createJSONStorage(() => localStorage), skipHydration: true, partialize: (s) => Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== "function")) as never },
+    { name: "wms-data-v2", storage: createJSONStorage(() => localStorage), skipHydration: true, partialize: (s) => Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== "function")) as never },
   ),
 )
