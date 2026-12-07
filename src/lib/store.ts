@@ -764,6 +764,43 @@ const actions = (set: (f: (s: State) => void) => void, get: () => State) => {
         push(s, cf.release({ awb, penerima: d.penerima.trim(), biayaSimpan }))
       }, "Kargo dirilis — serah terima tercatat dan dikirim ke CargoFlash")
     },
+    /* --- Kargo udara: kejadian dan kerusakan (Fitur 5) --- */
+    openException(d: Omit<CargoException, "id" | "status" | "dibuka" | "oleh">) {
+      let id = ""
+      const done = run((s) => {
+        if (!may("Catat dan tutup kejadian kargo", "T")) return "Peran Anda tidak dapat mencatat kejadian."
+        if (!s.awbs.some((a) => a.no === d.awb)) return "AWB tidak ditemukan."
+        if (!d.sebab.trim()) return "Penyebab wajib diisi."
+        if (!d.foto.length) return "Minimal satu foto bukti wajib dilampirkan."
+        id = shortNo("EXC", s.exceptions.map((e) => e.id))
+        s.exceptions.unshift({ ...d, id, status: "Terbuka", dibuka: nowIso(), oleh: who() })
+        audit(s, `AWB ${d.awb}`, "Kejadian dibuka", "-", `${id} · ${d.jenis}${d.hold ? " · menahan kargo" : ""}`)
+        push(s, cf.exception({ id, awb: d.awb, jenis: d.jenis }))
+      }, "Kejadian dicatat")
+      return done ? id : ""
+    },
+    closeException(id: string, tindakan: string) {
+      return run((s) => {
+        if (!may("Catat dan tutup kejadian kargo", "T")) return "Peran Anda tidak dapat menutup kejadian."
+        if (!tindakan.trim()) return "Tindakan penyelesaian wajib diisi."
+        const e = s.exceptions.find((x) => x.id === id)!
+        audit(s, `AWB ${e.awb}`, "Kejadian ditutup", e.status, `${id}: ${tindakan}`); e.status = "Selesai"; e.tindakan = tindakan; e.hold = false
+      }, "Kejadian ditutup")
+    },
+    /** Naikkan kejadian yang melewati SLA menjadi Eskalasi dan kirim notifikasi; mengembalikan jumlahnya */
+    escalateOverdue() {
+      let n = 0
+      set((s) => {
+        const now = Date.parse(nowIso())
+        for (const e of s.exceptions) {
+          if (e.status !== "Terbuka" || now - Date.parse(e.dibuka) <= e.slaJam * 3600000) continue
+          e.status = "Eskalasi"; n++
+          audit(s, `AWB ${e.awb}`, "Kejadian dieskalasi", "Terbuka", `${e.id} melewati SLA ${e.slaJam} jam`)
+          notify(s, `N-${e.id}`, `Kejadian ${e.id} (${e.jenis}, AWB ${e.awb}) melewati SLA ${e.slaJam} jam`, "red", "Aplikasi", ["Supervisor", "Manajer"])
+        }
+      })
+      return n
+    },
     markNotifsRead() { set((s) => { s.notifs.forEach((n) => (n.baca = true)) }) },
   }
 }
