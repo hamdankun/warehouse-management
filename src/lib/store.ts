@@ -3,25 +3,27 @@ import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 import { immer } from "zustand/middleware/immer"
 import { toast } from "sonner"
-import { TODAY, addDays, nowIso } from "@/lib/clock"
+import { TODAY, nowIso } from "@/lib/clock"
 import { expired, serialHas, sisaUmurPct, splitSerial, sscc, suggestPutaway, used } from "@/lib/domain"
 import { readSession } from "@/lib/role"
 import { ROLES, accessMatrix } from "@/lib/mock"
 import * as seed from "@/lib/seed"
 import * as cseed from "@/lib/cargo-seed"
 import type { Awb, CargoException, Flight, Uld } from "@/lib/cargo-types"
+import { awbNo } from "@/lib/cargo"
+import type { CfMsg } from "@/lib/cargoflash"
 import type * as T from "@/lib/types"
 
 export type State = {
   items: T.Item[]; locations: T.Location[]; partners: T.Partner[]; stock: T.StockRow[]; tx: T.Tx[]
   inbound: T.Inbound[]; outbound: T.Outbound[]; tasks: T.Task[]; counts: T.Count[]; adjustments: T.Adjustment[]; returns: T.Rma[]
-  msgs: T.Msg[]; audit: T.Audit[]; notifs: T.Notif[]; users: T.User[]; settings: T.Settings; erpOnline: boolean; seq: number
+  msgs: T.Msg[]; audit: T.Audit[]; notifs: T.Notif[]; users: T.User[]; settings: T.Settings; cfOnline: boolean; seq: number
   awbs: Awb[]; flights: Flight[]; ulds: Uld[]; exceptions: CargoException[]
 }
 const initial = (): State => ({
   items: seed.seedItems, locations: seed.seedLocations, partners: seed.seedPartners, stock: seed.seedStock, tx: seed.seedTx(),
   inbound: seed.seedInbound, outbound: seed.seedOutbound, tasks: seed.seedTasks, counts: seed.seedCounts, adjustments: seed.seedAdjustments,
-  returns: seed.seedReturns, msgs: seed.seedMsgs, audit: seed.seedAudit, notifs: seed.seedNotifs, users: seed.seedUsers, settings: seed.seedSettings, erpOnline: true, seq: 100,
+  returns: seed.seedReturns, msgs: seed.seedMsgs, audit: seed.seedAudit, notifs: seed.seedNotifs, users: seed.seedUsers, settings: seed.seedSettings, cfOnline: true, seq: 100,
   awbs: cseed.seedAwbs, flights: cseed.seedFlights, ulds: cseed.seedUlds, exceptions: cseed.seedExceptions,
 })
 
@@ -51,11 +53,13 @@ function notify(s: State, id: string, teks: string, tone: T.Notif["tone"], kanal
 }
 function enqueue(s: State, endpoint: string, ref: string, payload: object, efek?: T.Msg["efek"]) {
   const id = `MSG-${String(num(s.msgs.map((m) => m.id)) + 1)}`
-  const online = s.erpOnline
-  const m: T.Msg = { id, arah: "Keluar", endpoint, ref, waktu: nowIso(), status: online ? "Berhasil" : "Mencoba ulang", percobaan: 1, pesan: online ? "200 OK" : "503 Service Unavailable — ERP tidak dapat dihubungi; antre dan dicoba ulang", key: crypto.randomUUID(), payload: JSON.stringify(payload, null, 2), efek }
+  const online = s.cfOnline
+  const m: T.Msg = { id, arah: "Keluar", endpoint, ref, waktu: nowIso(), status: online ? "Berhasil" : "Mencoba ulang", percobaan: 1, pesan: online ? "200 OK" : "503 Service Unavailable — CargoFlash tidak dapat dihubungi; antre dan dicoba ulang", key: crypto.randomUUID(), payload: JSON.stringify(payload, null, 2), efek }
   s.msgs.unshift(m)
   if (online) applyEfek(s, efek)
 }
+/** Kirim pesan ke CargoFlash lewat antrean idempoten */
+const push = (s: State, m: CfMsg) => enqueue(s, m.endpoint, m.ref, m.payload)
 function applyEfek(s: State, e?: T.Msg["efek"]) {
   if (!e) return
   if (e.jenis === "outbound-selesai") { const o = s.outbound.find((x) => x.id === e.id); if (o?.status === "Dikirim") { o.status = "Selesai"; audit(s, `Order ${o.id}`, "Status otomatis", "Dikirim", "Selesai (ERP menerima konfirmasi)") } }
@@ -648,14 +652,14 @@ const actions = (set: (f: (s: State) => void) => void, get: () => State) => {
     },
 
     /* --- Integrasi (FR-SYS-05, BR-22) --- */
-    setErp(online: boolean) { set((s) => { s.erpOnline = online }); if (online) get().msgs.some((m) => m.arah === "Keluar" && m.status !== "Berhasil") && ok("ERP kembali online — klik “Proses antrean” untuk mengirim pesan tertunda"); else toast.warning("ERP disimulasikan offline — pesan keluar akan antre") },
+    setCf(online: boolean) { set((s) => { s.cfOnline = online }); if (online) get().msgs.some((m) => m.arah === "Keluar" && m.status !== "Berhasil") && ok("CargoFlash kembali online — klik “Proses antrean” untuk mengirim pesan tertunda"); else toast.warning("CargoFlash disimulasikan offline — pesan keluar akan antre") },
     tickIntegration() {
       let n = 0, f = 0
       set((s) => {
         for (const m of s.msgs) {
           if (m.arah !== "Keluar" || m.status !== "Mencoba ulang") continue
-          if (s.erpOnline) { m.status = "Berhasil"; m.percobaan++; m.pesan = "200 OK — Idempotency-Key sama, diproses sekali (BR-22)"; applyEfek(s, m.efek); n++ }
-          else { m.percobaan++; m.pesan = "503 Service Unavailable — ERP tidak dapat dihubungi"; if (m.percobaan >= 5) { m.status = "Gagal"; f++; notify(s, "N-12", `Pesan ${m.endpoint} ${m.ref} gagal setelah 5 percobaan`, "red", "Aplikasi, email", ["Admin sistem / IT"]) } }
+          if (s.cfOnline) { m.status = "Berhasil"; m.percobaan++; m.pesan = "200 OK — Idempotency-Key sama, diproses sekali (BR-22)"; applyEfek(s, m.efek); n++ }
+          else { m.percobaan++; m.pesan = "503 Service Unavailable — CargoFlash tidak dapat dihubungi"; if (m.percobaan >= 5) { m.status = "Gagal"; f++; notify(s, "N-12", `Pesan ${m.endpoint} ${m.ref} gagal setelah 5 percobaan`, "red", "Aplikasi, email", ["Admin sistem / IT"]) } }
         }
       })
       n ? ok(`${n} pesan terkirim ulang`) : f ? toast.error(`${f} pesan gagal setelah 5 percobaan (N-12)`) : toast.info("Tidak ada pesan antre atau ERP masih offline")
@@ -665,23 +669,24 @@ const actions = (set: (f: (s: State) => void) => void, get: () => State) => {
         if (!may("Log integrasi dan kirim ulang", "T")) return "Hanya Admin sistem / IT yang dapat mengirim ulang."
         const m = s.msgs.find((x) => x.id === id)!
         if (m.status === "Berhasil") return "Diabaikan: pesan dengan ID sama sudah diproses (BR-22)."
-        if (!s.erpOnline) { m.percobaan++; m.pesan = "503 — ERP masih offline"; return "ERP masih offline — pesan tetap antre." }
+        if (!s.cfOnline) { m.percobaan++; m.pesan = "503 — CargoFlash masih offline"; return "CargoFlash masih offline — pesan tetap antre." }
         m.status = "Berhasil"; m.percobaan++; m.pesan = "200 OK — dikirim ulang manual, tidak ganda (BR-22)"; applyEfek(s, m.efek); audit(s, `Pesan ${id}`, "Kirim ulang manual")
       }, "Pesan dikirim ulang")
     },
-    /** Simulasi kiriman ERP → WMS (FR-IN-01/OUT-01): valid atau SKU tidak dikenal */
-    receiveFromErp(kind: "inbound" | "outbound", valid: boolean) {
+    /** Simulasi AWB baru dari CargoFlash (tarik data): valid → AWB Menunggu; tidak valid → 404 */
+    receiveFromCargoFlash(valid: boolean) {
       let msg = ""
       run((s) => {
         const id = `MSG-${num(s.msgs.map((m) => m.id)) + 1}`
-        const refNo = kind === "inbound" ? `PO-2026-00${1883 + s.inbound.length}` : `SO-ERP-0${125 + s.outbound.length - 9}`
-        const sku = valid ? s.items.filter((i) => i.aktif)[kind === "inbound" ? 8 : 6].sku : "TLK-XXX-999"
-        const payload = { ref_erp: refNo, lines: [{ sku, qty: 10 }] }
-        const base = { id, arah: "Masuk" as const, endpoint: kind === "inbound" ? "POST /v1/inbound-orders" : "POST /v1/outbound-orders", ref: refNo, waktu: nowIso(), key: crypto.randomUUID(), payload: JSON.stringify(payload, null, 2) }
-        if (!valid) { s.msgs.unshift({ ...base, status: "Gagal", percobaan: 1, pesan: `400 Bad Request — SKU '${sku}' tidak dikenal (lines[0].sku)` }); msg = "Ditolak dengan alasan: SKU tidak dikenal (400)"; return }
-        s.msgs.unshift({ ...base, status: "Berhasil", percobaan: 1, pesan: "201 Created" })
-        if (kind === "inbound") { const did = docNo("ASN", s.inbound.map((x) => x.id)); s.inbound.unshift({ id: did, ref: refNo, supplier: s.partners.find((p) => p.tipe === "Supplier")!.nama, eta: TODAY, status: "Menunggu", sumber: "ERP", receipts: [], baris: [{ sku, qty: 10, uom: itemOf(s, sku).uom, diterima: 0 }] }); notify(s, "N-01", `ASN/PO baru dari ERP: ${did}`, "blue", "Aplikasi", ["Admin gudang"]); msg = `${did} masuk berstatus Menunggu` }
-        else { const did = docNo("SO", s.outbound.map((x) => x.id)); s.outbound.unshift({ id: did, ref: refNo, pelanggan: s.partners.find((p) => p.tipe === "Pelanggan")!.nama, prioritas: "Normal", butuh: addDays(TODAY, 5), status: "Baru", cutoff: s.settings.cutoff, tungguLengkap: false, pkgs: [], baris: [{ sku, qty: 10, uom: itemOf(s, sku).uom, teralokasi: 0, alloc: [], dikirim: 0 }] }); msg = `${did} masuk berstatus Baru` }
+        const serial = 9100000 + s.awbs.length
+        const no = awbNo(serial)
+        const base = { id, arah: "Masuk" as const, endpoint: "GET /v1/awb/{no}", ref: no, waktu: nowIso(), key: crypto.randomUUID() }
+        if (!valid) { s.msgs.unshift({ ...base, payload: JSON.stringify({ awb: no }, null, 2), status: "Gagal", percobaan: 1, pesan: `404 Not Found — AWB ${no} tidak ditemukan di CargoFlash` }); msg = "Ditolak: AWB tidak ditemukan (404)"; return }
+        const f = s.flights.find((x) => x.asal === "CGK" && x.status === "Terjadwal")!
+        const a: Awb = { no, asal: f.asal, tujuan: f.tujuan, flight: f.kode, komoditas: "GEN", agen: "PT Cargo Prima", konsignee: "PT Penerima Demo", koliTotal: 5, beratDeklarasi: 50, status: "Menunggu", dokumen: [], pieces: [] }
+        s.awbs.unshift(a)
+        s.msgs.unshift({ ...base, payload: JSON.stringify(a, null, 2), status: "Berhasil", percobaan: 1, pesan: "200 OK" })
+        notify(s, "N-01", `AWB baru dari CargoFlash: ${no}`, "blue", "Aplikasi", ["Operator", "Supervisor"]); msg = `AWB ${no} masuk berstatus Menunggu`
       })
       toast[msg.startsWith("Ditolak") ? "error" : "success"](msg)
     },

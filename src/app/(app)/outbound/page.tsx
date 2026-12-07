@@ -49,7 +49,6 @@ export default function OutboundPage() {
   return (
     <>
       <PageHeader title="Order keluar" desc="Alokasi FEFO/FIFO/LIFO per SKU dengan aturan pelanggan; stok baru berkurang saat status Dikirim. Picking, packing, dan muat dikerjakan di aplikasi mobile." ref_="W-04, FR-OUT-01…16">
-        <Button variant="outline" disabled={!edit.can} onClick={() => a().receiveFromErp("outbound", true)}>Simulasi kiriman ERP</Button>
         <Button disabled={!edit.canDo} onClick={() => setForm(true)}><Plus />Order manual</Button>
       </PageHeader>
       <DataTable rows={orders.filter((x) => st === "all" || x.status === st)} cols={cols} search={(r) => `${r.id} ${r.ref} ${r.pelanggan}`} exportName="order-keluar" onRow={(r) => setSel(r.id)}

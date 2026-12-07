@@ -47,7 +47,6 @@ export default function InboundPage() {
   return (
     <>
       <PageHeader title="Dokumen masuk (ASN/PO)" desc="Dari ERP atau manual. Klik baris untuk detail, check-in, penerimaan, QC, selisih, dan GRN." ref_="W-03, FR-IN-01…12">
-        <Button variant="outline" onClick={() => a().receiveFromErp("inbound", true)} disabled={!edit.can}>Simulasi kiriman ERP</Button>
         <Button disabled={!edit.canDo} onClick={() => setForm(true)}><Plus />ASN manual</Button>
       </PageHeader>
       <DataTable rows={docs.filter((x) => st === "all" || x.status === st)} cols={cols} search={(r) => `${r.id} ${r.ref} ${r.supplier}`} exportName="dokumen-masuk" onRow={(r) => setSel(r.id)}

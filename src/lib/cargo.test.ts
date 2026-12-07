@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { chargeableKg, cutoffState, commodityDocs, releaseBlockers, storageCharge, volumetricKg, weightDelta } from "./cargo.ts"
+import { awbNo, chargeableKg, cutoffState, commodityDocs, releaseBlockers, storageCharge, volumetricKg, weightDelta } from "./cargo.ts"
 
 const MIN = 60_000
 const HOUR = 60 * MIN
@@ -54,4 +54,9 @@ test("releaseBlockers lists every reason, and none when satisfied", () => {
   assert.equal(blocked.length, 3)
   const clear = releaseBlockers({ piecesAccepted: 10, piecesTotal: 10, holdExceptions: 0, docsHave: ["Delivery Order"], docsNeed: ["Delivery Order"] })
   assert.deepEqual(clear, [])
+})
+
+test("awbNo adds the mod-7 check digit", () => {
+  assert.equal(awbNo(1234567), "126-12345675")
+  assert.equal(awbNo(3456789), "126-34567890")
 })

@@ -14,7 +14,7 @@ import { useWms } from "@/lib/store"
 import type { Msg } from "@/lib/types"
 
 export default function IntegrasiPage() {
-  const msgs = useWms((s) => s.msgs); const erp = useWms((s) => s.erpOnline); const a = useWms.getState
+  const msgs = useWms((s) => s.msgs); const erp = useWms((s) => s.cfOnline); const a = useWms.getState
   const acc = useAccess("Log integrasi dan kirim ulang"); const [sel, setSel] = useState<Msg | null>(null)
   const failed = msgs.filter((r) => r.status === "Gagal").length; const queued = msgs.filter((r) => r.status === "Mencoba ulang").length
   const cols: Col<Msg>[] = [
@@ -30,10 +30,11 @@ export default function IntegrasiPage() {
   ]
   return (
     <>
-      <PageHeader title="Log integrasi" desc={`Pesan ERP ↔ WMS. ${queued} antre, ${failed} gagal. Retry otomatis: 1m, 5m, 15m, 1j, 6j; setelah 5 kali → Gagal dan notifikasi N-12. Pesan bersifat idempoten (BR-22).`} ref_="W-11, FR-SYS-05, bagian 16">
-        <label className="flex items-center gap-2 text-sm"><Switch checked={erp} onCheckedChange={(v) => a().setErp(!!v)} disabled={!acc.canDo} />ERP {erp ? "online" : "offline"} (simulasi)</label>
+      <PageHeader title="Integrasi CargoFlash" desc={`Pesan CargoFlash ↔ WMS. ${queued} antre, ${failed} gagal. Retry otomatis: 1m, 5m, 15m, 1j, 6j; setelah 5 kali → Gagal dan notifikasi N-12. Pesan bersifat idempoten (BR-22).`} ref_="W-11, FR-SYS-05, bagian 16">
+        <label className="flex items-center gap-2 text-sm"><Switch checked={erp} onCheckedChange={(v) => a().setCf(!!v)} disabled={!acc.canDo} />CargoFlash {erp ? "online" : "offline"} (simulasi)</label>
         <Button variant="outline" disabled={!acc.canDo} onClick={() => a().tickIntegration()}><Play />Proses antrean</Button>
-        <Button variant="outline" disabled={!acc.canDo} onClick={() => a().receiveFromErp("inbound", false)}>Simulasi kiriman ERP tidak valid</Button>
+        <Button variant="outline" disabled={!acc.canDo} onClick={() => a().receiveFromCargoFlash(true)}>Tarik AWB baru (simulasi)</Button>
+        <Button variant="outline" disabled={!acc.canDo} onClick={() => a().receiveFromCargoFlash(false)}>Simulasi AWB tidak ditemukan</Button>
       </PageHeader>
       <DataTable rows={msgs} cols={cols} search={(r) => `${r.id} ${r.endpoint} ${r.ref} ${r.pesan}`} exportName="log-integrasi" onRow={setSel} />
       <Dialog open={!!sel} onOpenChange={(o) => !o && setSel(null)}>

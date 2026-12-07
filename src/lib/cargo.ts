@@ -50,3 +50,6 @@ export function releaseBlockers(a: { piecesAccepted: number; piecesTotal: number
   if (miss.length) out.push(`Dokumen belum lengkap: ${miss.join(", ")}`)
   return out
 }
+
+/** Nomor AWB Garuda: prefiks 126 + 7 digit serial + digit periksa (serial mod 7) */
+export const awbNo = (serial: number) => `126-${serial}${serial % 7}`
