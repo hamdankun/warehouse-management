@@ -24,9 +24,9 @@ export default function PengaturanPage() {
   const num = (k: keyof typeof settings, l: string) => <div key={k} className="grid grid-cols-3 items-center gap-2"><Label>{l}</Label><Input className="col-span-2" type="number" min={0} value={String(st[k])} disabled={!a.canDo} onChange={(e) => setSt({ ...st, [k]: Number(e.target.value) })} /></div>
   return (
     <>
-      <PageHeader title="Pengguna, peran & pengaturan" desc="Akun, matriks hak akses, penomoran dokumen, ambang persetujuan, dan toleransi." ref_="W-12, FR-SYS-03/04, bagian 14" />
+      <PageHeader title="Pengguna, peran & pengaturan" desc="Akun, matriks hak akses, dan parameter kargo." />
       <Tabs defaultValue="pengguna">
-        <TabsList><TabsTrigger value="pengguna">Pengguna</TabsTrigger><TabsTrigger value="hak">Hak akses</TabsTrigger><TabsTrigger value="aturan">Aturan & penomoran</TabsTrigger></TabsList>
+        <TabsList><TabsTrigger value="pengguna">Pengguna</TabsTrigger><TabsTrigger value="hak">Hak akses</TabsTrigger><TabsTrigger value="aturan">Parameter kargo</TabsTrigger></TabsList>
         <TabsContent value="pengguna"><Card><CardContent>
           <Table>
             <TableHeader><TableRow><TableHead>Nama</TableHead><TableHead>Email</TableHead><TableHead>Peran</TableHead><TableHead>Gudang</TableHead><TableHead>MFA</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
@@ -38,7 +38,7 @@ export default function PengaturanPage() {
             ))}</TableBody>
           </Table>
           <Button className="mt-3" size="sm" disabled={!um.canDo} onClick={() => setNu(true)}>Tambah pengguna</Button>
-          {nu && <FormDialog title="Tambah pengguna" onClose={() => setNu(false)} onSubmit={() => { if (!f.nama.trim() || !f.email.includes("@")) return; if (act().addUser({ nama: f.nama.trim(), email: f.email.trim().toLowerCase(), peran: f.peran, gudang: "Jakarta", mfa: f.peran.startsWith("Admin sistem") })) setNu(false) }}><Field label="Nama"><Input value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} /></Field><Field label="Email"><Input value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field><Field label="Peran"><Pick value={f.peran} onChange={(v) => setF({ ...f, peran: v })} options={ROLES.map((r) => ({ value: r, label: r }))} /></Field></FormDialog>}
+          {nu && <FormDialog title="Tambah pengguna" onClose={() => setNu(false)} onSubmit={() => { if (!f.nama.trim() || !f.email.includes("@")) return; if (act().addUser({ nama: f.nama.trim(), email: f.email.trim().toLowerCase(), peran: f.peran, gudang: "CGK", mfa: f.peran.startsWith("Admin sistem") })) setNu(false) }}><Field label="Nama"><Input value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} /></Field><Field label="Email"><Input value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field><Field label="Peran"><Pick value={f.peran} onChange={(v) => setF({ ...f, peran: v })} options={ROLES.map((r) => ({ value: r, label: r }))} /></Field></FormDialog>}
           <p className="mt-3 text-xs text-muted-foreground">Akun terkunci setelah 5 kali gagal login (NFR-08, N-13). Admin sistem tidak boleh membuat transaksi stok.</p>
         </CardContent></Card></TabsContent>
         <TabsContent value="hak"><Card><CardContent>
@@ -51,14 +51,8 @@ export default function PengaturanPage() {
           </Table>
         </CardContent></Card></TabsContent>
         <TabsContent value="aturan"><div className="grid gap-4 lg:grid-cols-2">
-          <Card><CardHeader><CardTitle>Penomoran dokumen</CardTitle><CardDescription>Unik, berurutan, tidak bisa dilompati (BR-20)</CardDescription></CardHeader><CardContent className="space-y-3">
-            {([["fmtAsn", "ASN/PO masuk"], ["fmtSo", "Order keluar"], ["fmtGrn", "GRN"], ["fmtSj", "Surat jalan"]] as const).map(([k, l]) => (
-              <div key={k} className="grid grid-cols-3 items-center gap-2"><Label>{l}</Label><Input className="col-span-2 font-mono" value={st[k]} disabled={!a.canDo} onChange={(e) => setSt({ ...st, [k]: e.target.value })} /></div>
-            ))}
-          </CardContent></Card>
-          <Card><CardHeader><CardTitle>Ambang & toleransi</CardTitle><CardDescription>Dipakai langsung oleh aturan persetujuan, penerimaan, dan hitung ulang</CardDescription></CardHeader><CardContent className="space-y-3">
-            {num("toleransi", "Toleransi terima lebih (%)")}{num("ambangUnit", "Ambang supervisor — unit")}{num("ambangPct", "Ambang supervisor — persen")}{num("recountPct", "Hitung ulang jika selisih (%)")}{num("recountUnit", "Hitung ulang jika selisih (unit)")}
-            <div className="grid grid-cols-3 items-center gap-2"><Label>Cut-off kirim</Label><Input className="col-span-2" type="time" value={st.cutoff} disabled={!a.canDo} onChange={(e) => setSt({ ...st, cutoff: e.target.value })} /></div>
+          <Card><CardHeader><CardTitle>Parameter kargo</CardTitle><CardDescription>Asumsi awal — ganti setelah Garuda memberi angka resmi. Dipakai langsung oleh berat tertagih, papan cut-off, dan biaya simpan.</CardDescription></CardHeader><CardContent className="space-y-3">
+            {num("divisorVol", "Pembagi volumetrik (cm³/kg)")}{num("riskMenit", "Berisiko bila sisa cut-off ≤ (menit)")}{num("freeJam", "Masa gratis simpan (jam)")}{num("tarifSimpanKgHari", "Tarif simpan (Rp/kg/hari)")}
             <div className="flex items-center justify-between pt-1"><Label>Wajib MFA untuk Admin sistem</Label><Switch checked={st.mfaAdmin} disabled={!a.canDo} onCheckedChange={(v) => setSt({ ...st, mfaAdmin: !!v })} /></div>
             <Button disabled={!a.canDo} onClick={() => act().updateSettings(st)}>Simpan</Button>
             {!a.canDo && <p className="text-xs text-muted-foreground">Hanya Admin sistem / IT yang dapat mengubah pengaturan.</p>}

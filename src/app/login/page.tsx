@@ -35,8 +35,8 @@ export default function LoginPage() {
       <div className="hidden flex-col justify-between bg-primary p-10 text-primary-foreground lg:flex">
         <div className="flex items-center gap-2.5 text-lg font-semibold"><Warehouse className="size-6" />WMS Garuda</div>
         <div className="space-y-4">
-          <h2 className="text-3xl font-semibold leading-tight">Stok akurat, pekerjaan gudang lebih cepat, setiap pergerakan tercatat.</h2>
-          <p className="max-w-md text-primary-foreground/80">Penerimaan, putaway, picking, packing, pengiriman, retur, dan stock opname dalam satu sistem — terhubung ke ERP.</p>
+          <h2 className="text-3xl font-semibold leading-tight">Kargo tercatat per koli, tidak ketinggalan penerbangan, setiap kilogram tertagih.</h2>
+          <p className="max-w-md text-primary-foreground/80">Penerimaan koli, selisih berat, cut-off penerbangan, serah terima, dan kejadian kerusakan dalam satu sistem — terhubung ke CargoFlash.</p>
         </div>
         <p className="text-sm text-primary-foreground/70">Prototype v2.0 · data contoh</p>
       </div>

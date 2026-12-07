@@ -1,32 +1,29 @@
 "use client"
-import { useState } from "react"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { DataTable, type Col } from "@/components/wms/data-table"
 import { PageHeader } from "@/components/wms/page-header"
 import { StatusBadge } from "@/components/wms/status-badge"
-import { PRD_FR } from "@/lib/prd-fr"
 
-type R = (typeof PRD_FR)[number]
-const TONE = { Prototype: "green", Sebagian: "amber", "Fase lanjut": "gray" } as const
-const PRIO = { M: "Wajib", S: "Seharusnya", C: "Opsional" }
-
+type R = { no: number; fitur: string; halaman: string; cf: string; status: "Prototype" | "Fase lanjut" }
+const ROWS: R[] = [
+  { no: 1, fitur: "Penerimaan kargo per koli (scan, checklist per komoditas)", halaman: "/penerimaan, /mobile", cf: "Tarik AWB; kirim penerimaan", status: "Prototype" },
+  { no: 2, fitur: "Penjaga kebocoran pendapatan (selisih berat)", halaman: "/selisih-berat", cf: "Kirim selisih ke modul CRA", status: "Prototype" },
+  { no: 3, fitur: "Pemantau cut-off penerbangan dan lama simpan", halaman: "/cutoff, /", cf: "Tarik jadwal penerbangan", status: "Prototype" },
+  { no: 4, fitur: "Kontrol pengeluaran dan serah terima", halaman: "/pengeluaran", cf: "Kirim rilis dan biaya simpan", status: "Prototype" },
+  { no: 5, fitur: "Pengelolaan kejadian dan kerusakan (berkas klaim)", halaman: "/kejadian", cf: "Kirim kejadian", status: "Prototype" },
+  { no: 6, fitur: "Pembangunan dan pembongkaran ULD", halaman: "-", cf: "Pesan UCM/CPM", status: "Fase lanjut" },
+  { no: 7, fitur: "Kargo khusus: barang berbahaya, rantai dingin, hewan, valuables (zona dan log suhu)", halaman: "-", cf: "Kode penanganan khusus", status: "Fase lanjut" },
+  { no: 8, fitur: "Penanganan transit antarpenerbangan", halaman: "-", cf: "Data multi-leg", status: "Fase lanjut" },
+]
 export default function CakupanPage() {
-  const [st, setSt] = useState("all")
-  const n = (s: string) => PRD_FR.filter((r) => r.status === s).length
-  const must = PRD_FR.filter((r) => r.prio === "M"); const mustDone = must.filter((r) => r.status !== "Fase lanjut").length
   const cols: Col<R>[] = [
-    { id: "id", header: "ID", sort: (r) => r.id, cell: (r) => <span className="font-mono text-xs">{r.id}</span> },
-    { id: "t", header: "Kebutuhan", cell: (r) => r.teks, csv: (r) => r.teks },
-    { id: "p", header: "Prioritas", sort: (r) => r.prio, cell: (r) => PRIO[r.prio], csv: (r) => r.prio },
-    { id: "s", header: "Di prototype", sort: (r) => r.status, cell: (r) => <StatusBadge status={r.status} tone={TONE[r.status]} />, csv: (r) => r.status },
-    { id: "c", header: "Catatan", cell: (r) => <span className="text-xs text-muted-foreground">{r.catatan}</span>, csv: (r) => r.catatan },
+    { id: "n", header: "#", cell: (r) => r.no }, { id: "f", header: "Fitur", cell: (r) => r.fitur, csv: (r) => r.fitur },
+    { id: "h", header: "Halaman", cell: (r) => <span className="font-mono text-xs">{r.halaman}</span>, csv: (r) => r.halaman }, { id: "c", header: "Interaksi CargoFlash", cell: (r) => r.cf, csv: (r) => r.cf },
+    { id: "s", header: "Status", cell: (r) => <StatusBadge status={r.status} tone={r.status === "Prototype" ? "green" : "gray"} />, csv: (r) => r.status },
   ]
-  const opts = ["all", "Prototype", "Sebagian", "Fase lanjut"].map((v) => ({ value: v, label: v === "all" ? "Semua" : v }))
   return (
     <>
-      <PageHeader title="Cakupan PRD" desc={`Peta kebutuhan fungsional PRD bagian 9 terhadap prototype ini (frontend saja, data tersimpan di browser). ${n("Prototype")} berjalan penuh, ${n("Sebagian")} sebagian, ${n("Fase lanjut")} dijadwalkan di fase berikutnya. Kebutuhan Wajib: ${mustDone}/${must.length} tercakup.`} ref_="Bagian 9, 19" />
-      <DataTable rows={PRD_FR.filter((r) => st === "all" || r.status === st)} cols={cols} search={(r) => `${r.id} ${r.teks}`} exportName="cakupan-prd" pageSize={15}
-        toolbar={<Select value={st} onValueChange={(v) => setSt(String(v))} items={opts}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent>{opts.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent></Select>} />
+      <PageHeader title="Cakupan fitur" desc="Fitur yang diusulkan ke Garuda Logistics dan statusnya di prototype ini (frontend saja, data tersimpan di browser, CargoFlash disimulasikan). Rincian: USULAN-FITUR.md." />
+      <DataTable rows={ROWS} cols={cols} exportName="cakupan-fitur" />
     </>
   )
 }
