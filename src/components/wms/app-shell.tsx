@@ -3,7 +3,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect } from "react"
 import {
-  AlertTriangle, Bell, BellRing, BookOpen, Boxes, ListChecks, LogOut, RotateCw, Database, FileBarChart, History, LayoutDashboard,
+  AlertTriangle, Bell, BellRing, BookOpen, Boxes, ListChecks, LogOut, RotateCw, Database, FileBarChart, History, LayoutDashboard, LayoutGrid,
   PackagePlus, PlaneTakeoff, PlugZap, Scale, Settings, Smartphone, Truck, Warehouse,
 } from "lucide-react"
 import {
@@ -33,6 +33,7 @@ const groups: { label: string; items: Nav[] }[] = [
   ] },
   { label: "Kontrol", items: [
     { href: "/weight-discrepancy", label: "Selisih berat", icon: Scale, aksi: "Kirim selisih berat ke CargoFlash" },
+    { href: "/zones", label: "Zona penyimpanan", icon: LayoutGrid, aksi: "Lihat stok dan kartu stok" },
     { href: "/inventory", label: "Stok kargo", icon: Boxes, aksi: "Lihat stok dan kartu stok" },
   ] },
   { label: "Data & sistem", items: [

@@ -115,6 +115,7 @@ const FITUR: Sec[] = [
 const LAIN: { nama: string; href: string; isi: string }[] = [
   { nama: "Dashboard", href: "/", isi: "Empat ringkasan (penerbangan berisiko, rata-rata lama simpan, berat dipulihkan dari selisih berat, kejadian terbuka) dan daftar AWB yang perlu perhatian: berisiko, terlewat, atau tertinggal. Klik AWB untuk menuju papan cut-off." },
   { nama: "Laporan", href: "/reports", isi: "Empat tab: Selisih berat, Lama simpan, Kejadian, dan Serah terima. Setiap tabel bisa dicari, diurutkan, dan diekspor ke CSV." },
+  { nama: "Zona penyimpanan", href: "/zones", isi: "Ringkasan tiap zona (Gudang Umum, Cool Room, Cold Room, Strong Room, Area DG, Area Hewan, Staging ULD): jumlah koli, jumlah AWB, total berat, serta berapa koli yang melewati masa gratis atau ditahan. Klik kartu zona untuk melihat koli di dalamnya; klik lagi untuk menampilkan semua." },
   { nama: "Stok kargo", href: "/inventory", isi: "Koli yang saat ini berada di terminal, dikelompokkan per zona penyimpanan. Dibentuk dari hasil scan penerimaan; tidak ada penyesuaian stok manual." },
   { nama: "Master data", href: "/master-data", isi: "Daftar rujukan yang hanya dibaca: penerbangan, agen/forwarder, komoditas beserta dokumen wajibnya, dan zona." },
   { nama: "Integrasi CargoFlash", href: "/integrations", isi: "Log semua pesan ke dan dari CargoFlash, saklar simulasi online/offline, serta tombol Proses antrean dan Kirim ulang. Lihat bagian Integrasi di bawah." },
