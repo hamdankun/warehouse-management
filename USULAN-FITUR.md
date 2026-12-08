@@ -1,119 +1,123 @@
 # Usulan Fitur WMS untuk Garuda Logistics
 
-Dokumen ini berisi lima fitur yang kami usulkan agar operasional kargo Garuda di terminal bandara makin rapi, cepat, dan akurat. CargoFlash (nGen) tetap menjadi sistem utama untuk AWB, jadwal penerbangan, tarif, dan pendapatan. WMS kami berperan sebagai lapisan eksekusi di lapangan: mencatat apa yang benar-benar terjadi di gudang secara langsung, lalu mengirimkannya kembali ke CargoFlash lewat API.
+Dokumen ini menjelaskan lima fitur yang kami usulkan supaya kerja kargo di terminal bandara lebih rapi, cepat, dan akurat.
 
-Garuda Logistics melayani pengiriman **dari bandara ke bandara** (bukan door-to-door seperti kurir). Jadi satuan kerjanya adalah SMU/AWB, koli, ULD, dan penerbangan, dan tenggat waktunya adalah **batas waktu penerimaan kargo (cut-off) sebelum pesawat berangkat**.
+CargoFlash (nGen) tetap menjadi sistem utama untuk data AWB, jadwal penerbangan, tarif, dan pendapatan. WMS kami mengisi bagian yang belum terjangkau, yaitu mencatat apa yang benar-benar terjadi di gudang saat itu juga, lalu mengirimkannya kembali ke CargoFlash lewat API.
+
+Garuda Logistics melayani pengiriman dari bandara ke bandara, bukan door-to-door seperti kurir. Karena itu, yang kami kelola adalah SMU/AWB, koli, ULD, dan penerbangan. Tenggat yang paling menentukan adalah cut-off, yaitu batas akhir kargo diterima sebelum pesawat berangkat.
 
 ---
 
-## 1. Penerimaan Kargo per Koli lewat Scan Mobile
+## 1. Penerimaan kargo per koli lewat scan mobile
 
-**Apa**
-Saat kargo tiba di terminal, petugas memindai (scan) setiap koli dengan perangkat mobile. Data langsung dicocokkan dengan data AWB dari CargoFlash. Petugas mencatat jumlah koli, berat, dan dimensi sebenarnya, lalu mengambil foto dan tanda tangan bila perlu. Alur penerimaan mengikuti daftar periksa (checklist) sesuai jenis barang, misalnya barang berbahaya, mudah rusak, hewan hidup, atau barang berharga. Kargo baru bisa diterima kalau dokumen wajibnya lengkap, seperti MSDS, Shipper's Declaration, atau CITES. Kalau tidak sesuai, sistem mengarahkan ke status tolak dan kembalikan.
+**Apa yang dilakukan**
+Saat kargo tiba, petugas memindai setiap koli dengan perangkat mobile. Datanya langsung dicocokkan dengan AWB dari CargoFlash. Petugas mengisi jumlah koli, berat, dan dimensi yang sebenarnya, lalu menambahkan foto dan tanda tangan bila perlu.
 
-**Mengapa**
-- Penerimaan manual masih bergantung pada kertas dan input ulang, jadi lambat dan rawan salah ketik.
-- Tanpa pencatatan per koli, sulit memastikan di mana tepatnya sebuah koli hilang atau rusak. Dengan scan, kita tahu posisi terakhir dan siapa yang memegangnya.
+Setiap jenis barang punya daftar periksa sendiri, misalnya untuk barang berbahaya, mudah rusak, hewan hidup, atau barang berharga. Kargo baru bisa diterima kalau dokumen wajibnya lengkap, seperti MSDS, Shipper's Declaration, atau CITES. Kalau tidak sesuai, sistem mengarahkan petugas ke penolakan dan pengembalian.
 
-**Alasan fitur ini perlu ada**
-- Ini fondasi bagi fitur lain. Fitur 2 sampai 5 butuh data koli yang akurat, jadi tanpa fitur ini semuanya tidak bisa berjalan baik.
-- Kekurangan atau selisih jumlah koli ketahuan saat itu juga, selagi pengirim masih ada di tempat. Tidak menunggu sampai kargo tiba di tujuan.
-- Checklist per jenis barang membuat petugas tidak perlu mengingat semua aturan, dan kesalahan penerimaan barang khusus bisa dicegah.
+**Kenapa penting**
+Penerimaan manual masih bergantung pada kertas dan input ulang, jadi lambat dan mudah salah ketik. Tanpa pencatatan per koli, sulit memastikan di mana sebuah koli hilang atau rusak. Dengan scan, kita tahu posisi terakhirnya dan siapa yang memegangnya.
+
+**Kenapa harus ada**
+- Fitur ini fondasi bagi empat fitur lainnya. Tanpa data koli yang akurat, fitur 2 sampai 5 tidak bisa berjalan dengan baik.
+- Kekurangan koli ketahuan saat itu juga, selagi pengirim masih di tempat, bukan setelah kargo sampai di tujuan.
+- Petugas tidak perlu menghafal semua aturan barang khusus karena checklist sudah memandu, sehingga kesalahan penerimaan bisa dicegah.
 
 **Contoh**
-AWB tertulis 10 koli, petugas hanya memindai 9. Sistem langsung memberi tanda sebelum truk pengirim pergi.
+AWB tertulis 10 koli, tetapi petugas baru memindai 9. Sistem langsung memberi tanda sebelum truk pengirim meninggalkan terminal.
 
 ---
 
-## 2. Penjaga Kebocoran Pendapatan (Selisih Berat)
+## 2. Berat nyata dari lapangan: selisih berat
 
-**Apa**
-WMS membandingkan berat yang tertulis di AWB dengan berat aktual hasil timbang dan berat volume (panjang × lebar × tinggi dibagi pembagi volume). Kalau berat yang dikenai biaya (chargeable weight) berbeda, sistem memberi peringatan sebelum penagihan. Selisihnya dikirim ke modul pendapatan (CRA) di CargoFlash.
+**Apa yang dilakukan**
+WMS membandingkan berat di AWB dengan dua angka dari lapangan: berat hasil timbang dan berat volume (panjang × lebar × tinggi dibagi pembagi volume). Kalau berat yang dikenai biaya (chargeable weight) berbeda dari yang tertulis, sistem memberi peringatan kepada petugas dan supervisor. Selisihnya lalu dikirim ke modul pendapatan (CRA) di CargoFlash.
 
-**Mengapa**
-- Tarif kargo udara dihitung dari berat terbesar antara berat aktual dan berat volume.
-- Kalau pengirim menulis berat lebih kecil dari kenyataan dan tidak ada yang mengukur ulang, selisihnya hilang begitu saja sebagai pendapatan.
+Perlu dicatat pembagian perannya: **CargoFlash tetap yang menetapkan harga dan menerbitkan faktur.** WMS hanya memasok angka timbang dan ukur yang nyata, supaya perhitungan CargoFlash memakai berat yang benar.
 
-**Alasan fitur ini perlu ada**
-- Fitur ini langsung berdampak ke uang, jadi paling mudah dibuktikan nilainya. WMS tidak lagi sekadar biaya, tetapi ikut menjaga pendapatan.
-- Selisih kecil per kiriman, kalau dikalikan ribuan kiriman, jumlahnya besar.
-- CargoFlash sudah punya validasi data AWB, dan fitur ini melengkapinya dengan data timbangan dan ukuran nyata dari lapangan.
+**Kenapa penting**
+Tarif kargo udara dihitung dari yang lebih besar antara berat aktual dan berat volume. Kalau pengirim menulis berat lebih kecil dari kenyataan dan tidak ada yang mengukur ulang, selisihnya hilang begitu saja sebagai pendapatan.
+
+**Soal waktu, ini yang paling menentukan.** Dari materi publik CargoFlash, harga AWB dan manifes tersedia dalam hitungan detik setelah AWB dieksekusi atau pesawat berangkat, lalu faktur dibuat otomatis. Berat yang masuk setelah itu bisa terlambat dipakai. Karena itu berat aktual harus terkirim **sebelum** batas tertentu, misalnya sebelum manifes dikunci. Batas ini belum kami ketahui dan perlu dipastikan.
+
+**Kenapa harus ada**
+- Dampaknya langsung ke uang, jadi nilainya paling mudah dibuktikan. WMS tidak lagi dilihat sebagai biaya, tetapi ikut menjaga ketepatan pendapatan.
+- Selisih per kiriman mungkin kecil, tetapi dikalikan ribuan kiriman jumlahnya jadi besar.
+- CargoFlash sudah memvalidasi data AWB. Fitur ini melengkapinya dengan hasil timbang dan ukur yang nyata dari lapangan.
 
 **Contoh**
-Pengirim menulis 100 kg, hasil timbang dan ukur menunjukkan berat tertagih 130 kg. Selisih 30 kg dicatat dan diteruskan untuk ditagihkan.
+Pengirim menulis 100 kg, padahal hasil timbang dan ukur menunjukkan berat tertagih 130 kg. Selisih 30 kg dicatat dan diteruskan untuk ditagihkan.
 
 ---
 
-## 3. Pemantau Cut-off Penerbangan dan Lama Simpan
+## 3. Pemantau cut-off penerbangan dan lama simpan
 
-**Apa**
-Papan pantau langsung (live) per penerbangan yang menunjukkan status kargo (sudah diterima, sudah dibangun ke ULD, siap muat), sisa waktu menuju cut-off, dan kiriman yang berisiko tertinggal. Papan ini juga menunjukkan berapa lama kargo sudah berada di gudang dan memberi peringatan sebelum masa gratis simpan habis.
+**Apa yang dilakukan**
+Papan pantau langsung untuk setiap penerbangan. Papan ini menunjukkan status kargo (sudah diterima, sudah dibangun ke ULD, siap muat), sisa waktu menuju cut-off, dan kiriman yang berisiko tertinggal. Papan yang sama juga menunjukkan sudah berapa lama kargo berada di gudang, dan memberi peringatan sebelum masa gratis simpan habis.
 
-**Mengapa**
-- Pesawat berangkat sesuai jadwal. Kargo yang terlambat siap akan diturunkan (offload), pelanggan kecewa, dan bisa ada denda.
-- Supervisor sering baru tahu ada masalah setelah terlambat, karena harus keliling gudang atau ditelepon.
-- Kargo yang menumpuk lama memakan ruang, berisiko rusak, dan biaya simpannya harus dihitung.
+**Kenapa penting**
+Pesawat berangkat sesuai jadwal. Kargo yang terlambat siap akan diturunkan (offload), pelanggan kecewa, dan bisa muncul denda. Supervisor sering baru tahu ada masalah setelah terlambat, karena harus keliling gudang atau menunggu telepon. Di sisi lain, kargo yang menumpuk lama memakan ruang, berisiko rusak, dan biaya simpannya harus dihitung.
 
-**Alasan fitur ini perlu ada**
-- Dari hasil penelusuran kami, belum ada fitur pemantauan cut-off kargo yang terdokumentasi di halaman publik CargoFlash. Yang ada baru pelacakan jadwal penerbangan dan slot truk.
+**Kenapa harus ada**
+- Dari penelusuran kami, fitur pemantauan cut-off kargo belum terdokumentasi di halaman publik CargoFlash. Yang ada baru pelacakan jadwal penerbangan dan slot truk.
 - Supervisor bisa mengambil keputusan lebih awal, misalnya memindahkan petugas ke kiriman yang paling mendesak.
-- Mengurangi kiriman tertinggal dan keluhan pelanggan.
+- Kiriman tertinggal dan keluhan pelanggan berkurang.
 
 **Contoh**
-Dua jam sebelum berangkat, papan menunjukkan 3 AWB belum selesai dibangun. Supervisor langsung menambah petugas.
+Dua jam sebelum berangkat, papan menunjukkan masih ada 3 AWB yang belum selesai dibangun. Supervisor langsung menambah petugas.
 
 ---
 
-## 4. Kontrol Pengeluaran dan Serah Terima Kargo
+## 4. Kontrol pengeluaran dan serah terima kargo
 
-**Apa**
-Saat penerima atau agen mengambil kargo, petugas memeriksa identitas dan dokumen (misalnya delivery order dan dokumen izin kepabeanan). Sistem mencatat siapa mengambil apa dan kapan, lengkap dengan tanda tangan atau foto. Biaya simpan dihitung pada saat pengeluaran.
+**Apa yang dilakukan**
+Saat penerima atau agen datang mengambil kargo, petugas memeriksa identitas dan dokumennya, misalnya delivery order dan izin kepabeanan. Sistem mencatat siapa mengambil apa dan kapan, lengkap dengan tanda tangan atau foto. Lama simpan dan perkiraan biaya simpan dihitung saat kargo dikeluarkan.
 
-**Mengapa**
-- Pengeluaran adalah saat kargo secara fisik keluar dari tanggung jawab Garuda. Kalau salah serah, risikonya besar, mulai dari kerugian sampai kasus hukum.
-- Tanpa catatan, sengketa hanya jadi adu keterangan.
+Perlu dipastikan siapa yang menagih biaya simpan. Kalau penagihannya tetap lewat CargoFlash, WMS cukup mengirim data lama simpan dan tidak menerbitkan tagihan sendiri. Angka biaya di WMS saat ini hanya perkiraan dengan tarif contoh.
 
-**Alasan fitur ini perlu ada**
-- Mencegah kargo diambil orang yang salah, atau diambil sebelum dokumennya lengkap.
-- Memberi jejak audit yang jelas untuk setiap kargo yang keluar.
-- Biaya simpan tidak terlewat ditagih karena dihitung otomatis saat serah terima.
+**Kenapa penting**
+Pengeluaran adalah saat kargo secara fisik lepas dari tanggung jawab Garuda. Kalau salah serah, risikonya besar, mulai dari kerugian sampai kasus hukum. Tanpa catatan, sengketa hanya berujung adu keterangan.
+
+**Kenapa harus ada**
+- Kargo tidak diambil oleh orang yang salah, dan tidak keluar sebelum dokumennya lengkap.
+- Setiap kargo yang keluar meninggalkan jejak audit yang jelas.
+- Lama simpan tercatat otomatis saat serah terima, jadi biaya simpan tidak terlewat ditagih.
 
 **Contoh**
-Agen datang tanpa dokumen izin kepabeanan. Sistem menahan pengeluaran sampai dokumen diunggah.
+Seorang agen datang tanpa izin kepabeanan. Sistem menahan pengeluaran sampai dokumennya diunggah.
 
 ---
 
-## 5. Pengelolaan Kejadian Tidak Normal dan Kerusakan
+## 5. Pengelolaan kejadian tidak normal dan kerusakan
 
-**Apa**
-Setiap kejadian di luar normal, seperti kerusakan, kekurangan koli, kemasan basah, atau segel rusak, dicatat petugas lengkap dengan foto dan penyebabnya. Pencatatan memicu penghitung waktu penyelesaian (SLA), eskalasi otomatis kalau tertunda, dan berkas klaim yang tersusun otomatis.
+**Apa yang dilakukan**
+Setiap kejadian di luar kebiasaan, seperti kerusakan, koli kurang, kemasan basah, atau segel rusak, dicatat petugas bersama foto dan penyebabnya. Begitu dicatat, sistem mulai menghitung waktu penyelesaian (SLA), mengeskalasi otomatis kalau penanganannya tertunda, dan menyusun berkas klaim.
 
-**Mengapa**
-- Kejadian seperti ini pasti terjadi dalam penanganan kargo. Masalahnya, sering dilaporkan terlambat dan tanpa bukti.
-- Klaim butuh bukti kapan dan di mana kerusakan terjadi, sebelum atau sesudah kargo diterima.
+**Kenapa penting**
+Kejadian seperti ini pasti terjadi dalam penanganan kargo. Masalahnya, laporan sering terlambat dan tanpa bukti, padahal klaim butuh bukti kapan dan di mana kerusakan terjadi: sebelum atau sesudah kargo diterima.
 
-**Alasan fitur ini perlu ada**
+**Kenapa harus ada**
 - Foto dan waktu pencatatan melindungi Garuda dari klaim yang bukan tanggung jawabnya.
-- Proses klaim jadi lebih cepat karena berkas sudah siap.
+- Proses klaim lebih cepat karena berkasnya sudah siap.
 - Data kejadian bisa dianalisis untuk menemukan masalah yang berulang, misalnya di rute atau area gudang tertentu.
-- CargoFlash punya pengelolaan keluhan dan klaim di sisi portal pelanggan. Fitur ini melengkapinya dengan bukti fisik dari lantai gudang.
+- CargoFlash sudah punya pengelolaan keluhan dan klaim di portal pelanggan. Fitur ini melengkapinya dengan bukti fisik dari lantai gudang.
 
 **Contoh**
-Sebuah dus penyok saat diterima. Petugas memotretnya saat penerimaan, sehingga Garuda tidak disalahkan ketika pengirim mengklaim kerusakan di kemudian hari.
+Sebuah dus sudah penyok saat diterima. Petugas memotretnya saat itu juga, jadi Garuda tidak disalahkan kalau pengirim mengklaim kerusakan di kemudian hari.
 
 ---
 
-## Ringkasan Satu Kalimat
+## Ringkasan
 
 | # | Fitur | Intinya |
 |---|---|---|
-| 1 | Penerimaan per koli | Tahu persis isi gudang |
+| 1 | Penerimaan per koli | Isi gudang diketahui dengan pasti |
 | 2 | Penjaga selisih berat | Setiap kilogram tertagih |
 | 3 | Pemantau cut-off | Kargo tidak tertinggal pesawat |
 | 4 | Kontrol serah terima | Kargo tidak jatuh ke orang yang salah |
 | 5 | Kejadian dan kerusakan | Klaim punya bukti |
 
-## Alur Data dengan CargoFlash
+## Alur data dengan CargoFlash
 
 ```
 Tarik data AWB + penerbangan dari CargoFlash (API)
@@ -129,16 +133,19 @@ Tarik data AWB + penerbangan dari CargoFlash (API)
 Kirim data aktual kembali ke CargoFlash
 ```
 
-## Pengembangan Berikutnya
+## Pengembangan berikutnya
 
-- Pembangunan dan pembongkaran ULD (susun muatan, cek berat, scan koli ke ULD).
-- Pengelolaan kargo khusus: barang berbahaya, rantai dingin (Cool Room dan Cold Room), barang berharga (Strong Room), dan hewan hidup, lengkap dengan pengecekan zona dan log suhu.
+- Pembangunan dan pembongkaran ULD: menyusun muatan, mengecek berat, dan memindai koli ke ULD.
+- Kargo khusus: barang berbahaya, rantai dingin (Cool Room dan Cold Room), barang berharga (Strong Room), dan hewan hidup, lengkap dengan pengecekan zona dan log suhu.
 - Penanganan transit antarpenerbangan.
 - Notifikasi status ke agen dan forwarder.
 
-## Catatan dan Hal yang Perlu Dipastikan
+## Catatan dan hal yang perlu dipastikan
 
-- Perbandingan dengan CargoFlash di atas didasarkan pada halaman publik mereka. Kedalaman fitur sebenarnya di nGen WMS dan aplikasi nGen Connect perlu dikonfirmasi lewat demo atau pihak Garuda.
-- Aturan internal Garuda yang belum kami ketahui: waktu cut-off, masa gratis simpan dan tarif simpan, prosedur klaim, serta proses pengeluaran kargo saat ini.
-- Spesifikasi API CargoFlash (dokumentasi, sandbox, endpoint baca dan tulis, webhook, aturan penulisan berat ke CRA) perlu diminta lewat manajer.
+Daftar pertanyaan lengkapnya ada di [PERTANYAAN-CARGOFLASH.md](PERTANYAAN-CARGOFLASH.md). Semua perbandingan di dokumen ini adalah **dugaan** dari bahan publik, bukan fakta yang sudah dikonfirmasi.
+
+- Sumber yang kami baca (artikel PASS 2021 dan video pengenalan nGen CRA) hanya membahas modul pendapatan. Keduanya tidak menjelaskan nGen WMS, jadi seberapa jauh CargoFlash sudah mencakup Fitur 1, 3, dan 4 belum bisa kami nilai.
+- Perbandingan dengan CargoFlash di atas kami susun dari halaman publik mereka. Seberapa dalam fitur sebenarnya di nGen WMS dan aplikasi nGen Connect masih perlu dikonfirmasi lewat demo atau pihak Garuda.
+- Beberapa aturan internal Garuda belum kami ketahui: waktu cut-off, masa gratis simpan dan tarif simpan, prosedur klaim, dan cara pengeluaran kargo saat ini.
+- Spesifikasi API CargoFlash (dokumentasi, sandbox, endpoint baca dan tulis, webhook, dan aturan penulisan berat ke CRA) perlu kami minta lewat manajer.
 - Aturan lokal seperti kepabeanan, pemeriksaan keamanan, dan Regulated Agent perlu diverifikasi.
