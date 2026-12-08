@@ -135,6 +135,7 @@ Kirim data aktual kembali ke CargoFlash
 
 ## Pengembangan berikutnya
 
+- Laporan pola deklarasi berat per agen: agen mana yang berulang kali menulis berat lebih rendah dari hasil timbang. Memakai data selisih berat yang sudah ada di Fitur 2, jadi supervisor bisa menindaklanjuti agen tertentu.
 - Pembangunan dan pembongkaran ULD: menyusun muatan, mengecek berat, dan memindai koli ke ULD.
 - Kargo khusus: barang berbahaya, rantai dingin (Cool Room dan Cold Room), barang berharga (Strong Room), dan hewan hidup, lengkap dengan pengecekan zona dan log suhu.
 - Penanganan transit antarpenerbangan.

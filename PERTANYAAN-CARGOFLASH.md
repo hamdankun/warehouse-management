@@ -21,40 +21,41 @@ Sumber: halaman produk nGen CRA di cargoflash.com, artikel Ecargolog dan Cargo T
 3. Apakah ada webhook, atau kami harus menarik data secara berkala? Seberapa sering?
 4. Bagaimana autentikasi dan pembatasan akses?
 5. Data apa yang ikut saat AWB dieksekusi: penerbangan, jumlah koli, komoditas, kode SHC, dokumen?
+6. Format pertukaran data apa yang dipakai Garuda dan CargoFlash: pesan lama (Cargo-IMP atau Cargo-XML), API biasa, atau sudah mendukung IATA ONE Record? Ini menentukan bentuk lapisan integrasi kami.
 
 ## B. Berat dan pendapatan (Fitur 2)
 
-6. Sampai kapan berat aktual bisa dikirim atau dikoreksi? Apakah batasnya manifes dikunci, pesawat berangkat, atau faktur terbit?
-7. Apakah koreksi berat memicu hitung ulang harga dan faktur susulan di CRA?
-8. Apakah CASS dan non-CASS memperlakukan koreksi berat secara berbeda?
-9. Berat apa yang diterima CRA: berat aktual, berat volume, atau berat tertagih yang sudah dihitung?
-10. Apa yang diperiksa oleh "Integrated AWB Audit": berat, rute, tarif, atau biaya tambahan? Apakah audit itu bisa memakai data timbang dari luar?
-11. Apa arti sebenarnya CCA di CargoFlash (Credit Control Agreements atau Charges Correction Advice)? Apakah selisih berat memicunya, dan dari input apa?
-12. Pembagi volume yang berlaku (prototipe memakai 6000) dan aturan pembulatan (prototipe: ke atas per 0,5 kg).
+7. Sampai kapan berat aktual bisa dikirim atau dikoreksi? Apakah batasnya manifes dikunci, pesawat berangkat, atau faktur terbit?
+8. Apakah koreksi berat memicu hitung ulang harga dan faktur susulan di CRA?
+9. Apakah CASS dan non-CASS memperlakukan koreksi berat secara berbeda?
+10. Berat apa yang diterima CRA: berat aktual, berat volume, atau berat tertagih yang sudah dihitung?
+11. Apa yang diperiksa oleh "Integrated AWB Audit": berat, rute, tarif, atau biaya tambahan? Apakah audit itu bisa memakai data timbang dari luar?
+12. Apa arti sebenarnya CCA di CargoFlash (Credit Control Agreements atau Charges Correction Advice)? Apakah selisih berat memicunya, dan dari input apa?
+13. Pembagi volume yang berlaku (prototipe memakai 6000) dan aturan pembulatan (prototipe: ke atas per 0,5 kg).
 
 ## C. Penerimaan dan cut-off (Fitur 1 dan 3)
 
-13. **Paling penting.** Apa saja yang sudah dikerjakan produk nGen WMS (GHA) milik CargoFlash? Apakah nGen WMS atau aplikasi nGen Connect sudah mendukung scan penerimaan per koli? Kalau ya, apa bedanya dengan usulan kami?
-14. Format label koli: apa isi dan susunannya? (Prototipe memakai `AWB-P01` sebagai tebakan.)
-15. Berapa menit sebelum keberangkatan cut-off berlaku? Apakah beda per rute, jenis kargo, atau agen? (Prototipe memakai 180 menit.)
-16. Siapa yang menetapkan jadwal dan cut-off, dan apakah datanya bisa kami baca dari CargoFlash?
-17. Apakah status kargo sudah dibangun ke ULD atau siap muat tersedia di CargoFlash?
+14. **Paling penting.** Apa saja yang sudah dikerjakan produk nGen WMS (GHA) milik CargoFlash? Apakah nGen WMS atau aplikasi nGen Connect sudah mendukung scan penerimaan per koli? Kalau ya, apa bedanya dengan usulan kami?
+15. Format label koli: apa isi dan susunannya? (Prototipe memakai `AWB-P01` sebagai tebakan.)
+16. Berapa menit sebelum keberangkatan cut-off berlaku? Apakah beda per rute, jenis kargo, atau agen? (Prototipe memakai 180 menit.)
+17. Siapa yang menetapkan jadwal dan cut-off, dan apakah datanya bisa kami baca dari CargoFlash?
+18. Apakah status kargo sudah dibangun ke ULD atau siap muat tersedia di CargoFlash?
 
 ## D. Serah terima dan biaya simpan (Fitur 4)
 
-18. Siapa yang menagih biaya simpan: CargoFlash atau sistem lain? Kalau CargoFlash, data apa yang harus kami kirim?
-19. Masa gratis simpan dan tarif simpan yang berlaku. (Prototipe memakai 24 jam dan Rp 500 per kg per hari sebagai contoh.)
-20. Dokumen apa saja yang wajib saat pengeluaran, dan siapa yang berhak mengambil?
+19. Siapa yang menagih biaya simpan: CargoFlash atau sistem lain? Kalau CargoFlash, data apa yang harus kami kirim?
+20. Masa gratis simpan dan tarif simpan yang berlaku. (Prototipe memakai 24 jam dan Rp 500 per kg per hari sebagai contoh.)
+21. Dokumen apa saja yang wajib saat pengeluaran, dan siapa yang berhak mengambil?
 
 ## E. Kejadian dan klaim (Fitur 5)
 
-21. Bagaimana prosedur klaim Garuda sekarang, dan siapa penerima berkasnya?
-22. Berapa target waktu penyelesaian (SLA) per jenis kejadian? (Prototipe memakai 4 jam sebagai awal.)
-23. Apakah kejadian di gudang perlu dikirim ke modul keluhan dan klaim CargoFlash?
+22. Bagaimana prosedur klaim Garuda sekarang, dan siapa penerima berkasnya?
+23. Berapa target waktu penyelesaian (SLA) per jenis kejadian? (Prototipe memakai 4 jam sebagai awal.)
+24. Apakah kejadian di gudang perlu dikirim ke modul keluhan dan klaim CargoFlash?
 
 ## F. Aturan lokal
 
-24. Aturan kepabeanan, pemeriksaan keamanan, dan Regulated Agent yang harus dipatuhi saat penerimaan dan pengeluaran.
+25. Aturan kepabeanan, pemeriksaan keamanan, dan Regulated Agent yang harus dipatuhi saat penerimaan dan pengeluaran.
 
 ## Angka tebakan di prototipe
 
