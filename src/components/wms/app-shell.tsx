@@ -95,7 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <SidebarFooter className="p-4 text-xs text-muted-foreground">Data contoh · tanpa backend</SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-white/95 px-4 backdrop-blur">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-white px-4">
           <SidebarTrigger />
           <Separator orientation="vertical" className="h-5" />
           <Select defaultValue={warehouses[0].kode} items={warehouses.map((w) => ({ value: w.kode, label: w.nama }))}>
