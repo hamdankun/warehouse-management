@@ -64,8 +64,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2.5">
             <div className="flex size-9 items-center justify-center rounded-lg bg-[#f5a813] text-[#1d2d61]"><Warehouse className="size-5" /></div>
             <div className="leading-tight">
-              <div className="font-semibold text-[#1d2d61]">WMS Garuda</div>
-              <div className="text-xs text-muted-foreground">Terminal kargo · Prototype</div>
+              <div className="font-semibold text-white">WMS Garuda</div>
+              <div className="text-xs text-white/60">Terminal kargo · Prototype</div>
             </div>
           </div>
         </SidebarHeader>
@@ -92,7 +92,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )
           })}
         </SidebarContent>
-        <SidebarFooter className="p-4 text-xs text-muted-foreground">Data contoh · tanpa backend</SidebarFooter>
+        <SidebarFooter className="p-4 text-xs text-white/50">Data contoh · tanpa backend</SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-white px-4">
