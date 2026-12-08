@@ -32,7 +32,7 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="hidden flex-col justify-between bg-primary p-10 text-primary-foreground lg:flex">
+      <div className="hidden flex-col justify-between bg-[#1d2d61] p-10 text-white lg:flex">
         <div className="flex items-center gap-2.5 text-lg font-semibold"><Warehouse className="size-6" />WMS Garuda</div>
         <div className="space-y-4">
           <h2 className="text-3xl font-semibold leading-tight">Kargo tercatat per koli, tidak ketinggalan penerbangan, setiap kilogram tertagih.</h2>
