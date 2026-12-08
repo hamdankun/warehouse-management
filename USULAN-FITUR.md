@@ -144,7 +144,8 @@ Kirim data aktual kembali ke CargoFlash
 
 Daftar pertanyaan lengkapnya ada di [PERTANYAAN-CARGOFLASH.md](PERTANYAAN-CARGOFLASH.md). Semua perbandingan di dokumen ini adalah **dugaan** dari bahan publik, bukan fakta yang sudah dikonfirmasi.
 
-- Sumber yang kami baca (artikel PASS 2021 dan video pengenalan nGen CRA) hanya membahas modul pendapatan. Keduanya tidak menjelaskan nGen WMS, jadi seberapa jauh CargoFlash sudah mencakup Fitur 1, 3, dan 4 belum bisa kami nilai.
+- Sumber yang kami baca (halaman produk nGen CRA, artikel PASS 2021, dan video pengenalan) hanya membahas modul pendapatan. CargoFlash punya produk terpisah bernama nGen WMS (GHA), tetapi belum ada penjelasan isinya. Karena itu seberapa jauh CargoFlash sudah mencakup Fitur 1, 3, dan 4 belum bisa kami nilai, dan ini pertanyaan paling penting yang harus dijawab.
+- CRA CargoFlash sudah punya "Integrated AWB Audit" (validasi data AWB). Fitur 2 kami tidak menggantikannya. Kami hanya memberi berat dan ukuran hasil pengukuran fisik, yang tidak bisa didapat dari dokumen.
 - Perbandingan dengan CargoFlash di atas kami susun dari halaman publik mereka. Seberapa dalam fitur sebenarnya di nGen WMS dan aplikasi nGen Connect masih perlu dikonfirmasi lewat demo atau pihak Garuda.
 - Beberapa aturan internal Garuda belum kami ketahui: waktu cut-off, masa gratis simpan dan tarif simpan, prosedur klaim, dan cara pengeluaran kargo saat ini.
 - Spesifikasi API CargoFlash (dokumentasi, sandbox, endpoint baca dan tulis, webhook, dan aturan penulisan berat ke CRA) perlu kami minta lewat manajer.

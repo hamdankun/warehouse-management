@@ -6,7 +6,7 @@ import { StatusBadge } from "@/components/wms/status-badge"
 type R = { no: number; fitur: string; halaman: string; cf: string; status: "Prototype" | "Fase lanjut" }
 const ROWS: R[] = [
   { no: 1, fitur: "Penerimaan kargo per koli (scan, checklist per komoditas)", halaman: "/acceptance, /mobile", cf: "Tarik AWB; kirim penerimaan", status: "Prototype" },
-  { no: 2, fitur: "Penjaga kebocoran pendapatan (selisih berat)", halaman: "/weight-discrepancy", cf: "Kirim selisih ke modul CRA", status: "Prototype" },
+  { no: 2, fitur: "Berat nyata dari lapangan (selisih berat)", halaman: "/weight-discrepancy", cf: "Kirim selisih ke modul CRA", status: "Prototype" },
   { no: 3, fitur: "Pemantau cut-off penerbangan dan lama simpan", halaman: "/cutoff, /", cf: "Tarik jadwal penerbangan", status: "Prototype" },
   { no: 4, fitur: "Kontrol pengeluaran dan serah terima", halaman: "/release", cf: "Kirim rilis dan biaya simpan", status: "Prototype" },
   { no: 5, fitur: "Pengelolaan kejadian dan kerusakan (berkas klaim)", halaman: "/exceptions", cf: "Kirim kejadian", status: "Prototype" },

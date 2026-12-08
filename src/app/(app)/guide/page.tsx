@@ -35,8 +35,8 @@ const FITUR: Sec[] = [
     ],
   },
   {
-    id: "selisih", judul: "2. Selisih berat (penjaga kebocoran pendapatan)", menu: "Selisih berat", href: "/weight-discrepancy",
-    ringkas: "Membandingkan berat yang dideklarasikan di AWB dengan berat tertagih hasil timbang dan ukur di gudang. Bila kenyataannya lebih berat atau lebih besar, selisihnya dikirim ke CargoFlash supaya ditagihkan.",
+    id: "selisih", judul: "2. Selisih berat (berat nyata dari lapangan)", menu: "Selisih berat", href: "/weight-discrepancy",
+    ringkas: "Membandingkan berat yang dideklarasikan di AWB dengan berat tertagih hasil timbang dan ukur di gudang. Bila kenyataannya lebih berat atau lebih besar, selisihnya dikirim ke CargoFlash. CargoFlash yang menetapkan harga dan menerbitkan tagihan.",
     langkah: [
       "Buka menu Selisih berat. Setiap AWB yang sudah punya koli terpindai muncul dengan berat deklarasi, berat aktual, berat volumetrik, berat tertagih, dan selisih.",
       "Selisih positif ditandai merah. Periksa angkanya dan pastikan dimensi sudah lengkap.",

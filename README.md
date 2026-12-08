@@ -9,7 +9,7 @@ Data contoh disimpan di browser (tanpa backend). CargoFlash **disimulasikan** ol
 | # | Fitur | Halaman |
 |---|---|---|
 | 1 | Penerimaan kargo per koli (scan, checklist dokumen per komoditas) | `/acceptance`, `/mobile` |
-| 2 | Penjaga kebocoran pendapatan (selisih berat) | `/weight-discrepancy` |
+| 2 | Berat nyata dari lapangan (selisih berat) | `/weight-discrepancy` |
 | 3 | Pemantau cut-off penerbangan dan lama simpan | `/cutoff`, `/` |
 | 4 | Kontrol pengeluaran dan serah terima | `/release` |
 | 5 | Kejadian dan kerusakan, berkas klaim | `/exceptions` |
